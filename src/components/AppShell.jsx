@@ -22,7 +22,7 @@ const Icon = ({ name, className = 'h-5 w-5' }) => {
 }
 
 const navItems = [
-  { to: '/', label: 'Videos', icon: 'home' },
+  { to: '/', label: 'Discover', icon: 'home' },
   { to: '/blinks', label: 'Blinks', icon: 'blinks' },
   { to: '/editor', label: 'Editor', icon: 'upload' },
   { to: '/upload', label: 'Upload', icon: 'upload' },
@@ -64,7 +64,7 @@ export default function AppShell() {
         <form onSubmit={handleSearch} className="app-search mx-auto w-full max-w-[640px]">
           <div className="flex h-12 w-full items-center rounded-full bg-[#f1f3f4] px-4 transition focus-within:bg-white focus-within:shadow-[0_1px_2px_rgba(60,64,67,.3),0_1px_3px_1px_rgba(60,64,67,.15)]">
             <Icon name="search" className="h-5 w-5 shrink-0 text-[#5f6368]"/>
-            <input type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search videos" placeholder="Search videos, ideas, creators…" className="min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-[#70757a]"/>
+            <input type="search" value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search videos" placeholder="Search videos and contributors…" className="min-w-0 flex-1 bg-transparent px-3 text-[15px] outline-none placeholder:text-[#70757a]"/>
             <button type="submit" aria-label="Submit search" className="search-submit"><Icon name="search"/></button>
           </div>
         </form>
@@ -88,7 +88,7 @@ export default function AppShell() {
       <main className={`app-main min-h-screen pb-24 pt-16 transition-[margin] duration-150 lg:pb-0 ${sidebarOpen?'lg:ml-60':'lg:ml-[80px]'}`}><Outlet/></main>
 
       <nav className="mobile-nav fixed inset-x-0 bottom-0 z-50 grid h-16 grid-cols-4 border-t border-[var(--app-border)] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Mobile navigation">
-        {[{to:'/',label:'Videos',icon:'home'},{to:'/blinks',label:'Blinks',icon:'blinks'},{to:'/editor',label:'Editor',icon:'upload'},{to:user?'/profile':'/auth',label:user?'You':'Sign in',icon:'profile'}].map(item=><NavLink key={item.label} to={item.to} end={item.to==='/' } className={({isActive})=>`flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive?'text-[#185c3d]':'text-[#5f6368]'}`}><Icon name={item.icon}/><span>{item.label}</span></NavLink>)}
+        {[{to:'/',label:'Discover',icon:'home'},{to:'/blinks',label:'Blinks',icon:'blinks'},{to:'/editor',label:'Editor',icon:'upload'},{to:user?'/profile':'/auth',label:user?'You':'Sign in',icon:'profile'}].map(item=><NavLink key={item.label} to={item.to} end={item.to==='/' } className={({isActive})=>`flex flex-col items-center justify-center gap-1 text-[11px] font-medium ${isActive?'text-[#185c3d]':'text-[#5f6368]'}`}><Icon name={item.icon}/><span>{item.label}</span></NavLink>)}
       </nav>
       {showDownloads && <DownloadManager onClose={closeDownloads}/>}
     </div>
