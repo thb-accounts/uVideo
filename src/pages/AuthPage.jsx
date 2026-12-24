@@ -69,6 +69,10 @@ export default function AuthPage() {
           {status && <p className="text-sm text-emerald-300">{status}</p>}
           <button className="w-full rounded-md brand-button px-3 py-3 font-semibold">{mode === 'login' ? 'Continue with MPlace ID' : 'Create MPlace ID'}</button>
         </form>
+        <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm theme-muted">
+          <Link className="underline" to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link>
+          <Link className="underline" to="/terms" target="_blank" rel="noopener">Terms of Service</Link>
+        </div>
         <Link to="/" className="mt-6 block text-center text-sm text-[var(--app-muted)]">← Back to browsing</Link>
       </div>
     </div>

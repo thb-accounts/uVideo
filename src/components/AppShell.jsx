@@ -20,8 +20,14 @@ import {
   Plus,
   Search,
   LogOut,
+  ShieldCheck,
+  FileText,
 } from 'lucide-react'
 
+const legal = [
+  ['/privacy', ShieldCheck, 'Privacy Policy'],
+  ['/terms', FileText, 'Terms of Service'],
+]
 const browse = [
   ['/', House, 'Home'],
   ['/blinks', Zap, 'Blinks'],
@@ -167,6 +173,7 @@ export default function AppShell() {
             ]}
           />
           {user && <button onClick={handleSignOut}>Sign out</button>}
+          <Navigation items={legal} />
         </nav>
       </dialog>
       <aside className="rail">
@@ -191,6 +198,7 @@ export default function AppShell() {
               <span>Sign out</span>
             </button>
           )}
+          <Navigation items={legal} />
         </nav>
       </aside>
       <main id="main" className="app-main">

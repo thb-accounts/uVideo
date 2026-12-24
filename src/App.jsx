@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import AppShell from './components/AppShell'
 import RequireAuth from './components/RequireAuth'
 import { applyUiSettings, readUiSettings } from './lib/uiSettings'
+import LegalPage from './pages/LegalPage'
 import AuthPage from './pages/AuthPage'
 import ContentViewerPage from './pages/ContentViewerPage'
 import DashboardPage from './pages/DashboardPage'
@@ -25,6 +26,8 @@ export default function App() {
 
   return (
     <Routes>
+      <Route path="/privacy" element={<LegalPage policy="privacy" />} />
+      <Route path="/terms" element={<LegalPage policy="terms" />} />
       <Route path="/auth" element={<AuthPage />} />
       <Route path="/slims" element={<DashboardPage mobileOnly />} />
       <Route path="/sparks" element={<Navigate to="/blinks" replace />} />
