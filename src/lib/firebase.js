@@ -1,5 +1,5 @@
 import { getApp, getApps, initializeApp } from 'firebase/app'
-import { browserLocalPersistence, getAuth, setPersistence } from 'firebase/auth'
+import { browserSessionPersistence, getAuth, setPersistence } from 'firebase/auth'
 
 const config = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || 'AIzaSyDAoKipu6_NqS9H7HdfAXBK_t8thjJhaPA',
@@ -12,4 +12,4 @@ const config = {
 
 const app = getApps().length ? getApp() : initializeApp(config)
 export const firebaseAuth = getAuth(app)
-if (typeof window !== 'undefined') setPersistence(firebaseAuth, browserLocalPersistence).catch(() => {})
+if (typeof window !== 'undefined') setPersistence(firebaseAuth, browserSessionPersistence).catch(() => {})

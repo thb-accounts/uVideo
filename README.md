@@ -1,116 +1,39 @@
-# SimpliChill
+# MPlace Videos 2.0
 
-SimpliChill is a lightweight video platform for creators, coders, and community makers hosted at **https://simplichill.unrealcake8.site**.
+Private editorial web app. **Preview only. Not cleared for launch or personal data.** MPlace Videos is the publisher. It is independent of Sharjah English School and other educational institutions.
 
-> **Archive note:** SimpliChill evolved from the original HoloStem prototype.
+## Design and navigation
 
-## What SimpliChill includes
+The double-play mark and vermilion optical print identify the private screening room. Archivo carries the controls and Newsreader carries release titles. Both fonts ship locally. The opening release is chronological. Search matches titles, descriptions, categories and collection credits within the authorised catalogue. Recommendations prioritise the current category. No behavioural profiles or public engagement counts are needed.
 
-- A responsive, dark video homepage with category filters and search.
-- A separate vertical Shorts feed at `/shorts`.
-- Individual video pages with likes, comments, sharing, creator channels, subscriptions, and recommendations.
-- Authenticated creator profiles, settings, moderation tools, and uploads.
-- Cloudinary file uploads with direct MP4 fallback.
-- Supabase-backed videos, profiles, social data, and moderation.
+- [YouTube discovery guidance](https://support.google.com/youtube/answer/141805) informed the use of accurate titles, thumbnails and relevant search metadata.
+- [W3C media players](https://www.w3.org/WAI/media/av/player/) informed the use of native controls, keyboard focus, playback speed and HLS captions where supplied. Validate with assistive technology and captioned assets before launch.
+- [Bunny CDN basic authentication](https://docs.bunny.net/cdn/security/token-authentication/basic) defines the origin signature. Signed origin URLs stay on the server.
 
-SimpliChill should remain deployed on its own domain.
+## Provision an isolated test environment
 
-## Routes
+1. Use Node 24, run `npm ci`, copy .env.example to .env.local and configure separate preview services. Never use production records to test. Run `npm run dev:full` for Vite and Express. Use HTTPS for the Secure playback cookie outside localhost.
+2. Use a dedicated Firebase project or identity tenant. Disable end-user signup at the provider, anonymous login and unwanted providers. If the existing shared MPlace ID configuration cannot do this, use a separate project. Check a direct signup request is denied. Provide email/password identities privately with the Admin SDK or console. Require secure administrator authentication and investigate MFA before launch. The browser retains the existing shared project defaults unless overridden. Set FIREBASE_PROJECT_ID and VITE_FIREBASE_PROJECT_ID to the same project. Only server-side EDITOR_UIDS (comma-separated Firebase UIDs) grants studio access. No matching UID means no access even with a valid token. Remove compromised UIDs from the app immediately, revoke Firebase sessions and redeploy for editor changes. Provider revocation alone may leave an ID token valid until expiry.
+3. Use a dedicated Supabase project. Have its owner review and run [006_private.sql](supabase/006_private.sql) once in staging. **It revokes all public-schema table and function access for browser roles and blocks legacy videos storage. Do not run on a shared or production project without impact review.** The earlier scripts are historical and must not be replayed. Verify actual grants, inherited roles, functions, views, RLS, Realtime, storage buckets, signed links and backups separately. The new table starts empty. Keep SUPABASE_SERVICE_ROLE_KEY server-only. No public catalogue or fallback content is imported.
+4. Use an isolated Bunny Stream library and pull zone. Turn on CDN basic token authentication with no IP binding. Disable public embeds, downloads, alternate origins and legacy domains. Ensure unsigned playlists, thumbnails, renditions, segments, captions and original files return denial. Configure the Stream API key, host, library ID and CDN token key, then set PRIVATE_STREAM_ENABLED=true only after these checks. Upload and proxying otherwise fail closed. Use relative HLS manifests. Test range requests, codecs, caption paths and Vercel streaming limits. No webhook can publish. Studio polls on **Check processing** and requires Bunny status 4. It never falls back to public media.
+5. Keep Vercel preview authentication enabled. Verify an anonymous visit cannot read the app. Sign in with a provisioned administrator and use Studio → Viewers to allow Firebase UIDs, Groups to manage membership and Collections to assign a public-facing credit, initials and description. Test with two disjoint groups. Changes apply to existing releases. Reconfirm consent before expanding any group.
 
-| Route | Purpose |
-| --- | --- |
-| `/` | SimpliChill homepage and search results |
-| `/shorts` | Optional vertical Shorts feed |
-| `/video/:id` | Video watch page |
-| `/upload` | Authenticated creator upload flow |
-| `/u/:username` | Public creator channel |
-| `/profile` | Authenticated profile management |
-| `/settings` | Account and viewing settings |
-| `/auth` | Sign in and registration |
+## Editorial operations
 
-The legacy `/dashboard` URL redirects to the new homepage.
+A viewer sends metadata and declarations through Submit. Transfer the video privately through a separately approved secure channel. Never enter identity documents in the form. The Queue records delivery, draft, changes, rejection and manual review. Save metadata edits before approving. Check content, language, privacy, copyright, consent including guardians, and the entire soundtrack for instrumental music. Keep evidence in a controlled consent register and enter its reference. Edit or mute unsuitable material off-platform and review the final recording again.
 
-## Local development
+The Library holds approved, published and archived titles. Upload only the reviewed file. Check processing, play it, select the credit and group, confirm permission and explicitly publish. Unpublish or archive immediately for safety or withdrawal requests. Returning to review detaches the old asset. Delete detached or expired assets via the provider under the retention policy. Use Reports for private moderation and History for event records. Collections have no credentials or account privileges.
 
-1. Install dependencies:
-   ```bash
-   npm install
-   ```
-2. Copy `.env.example` to `.env` and add the desired Supabase/Cloudinary configuration.
-3. Start the Vite app:
-   ```bash
-   npm run dev
-   ```
-4. To run the optional Express API alongside Vite:
-   ```bash
-   npm run dev:full
-   ```
+## Verification
 
-Without Supabase environment variables, the frontend uses a small SimpliChill demo catalog so the interface can still be previewed.
+- `npm run lint`, `npm run build`, `npm test` for static checks, workflow, authentication denial, catalogue isolation, direct media paths, revoked endpoints and administrator-only actions.
+- `npm run test:browser` requires ffmpeg and Chromium (set CHROMIUM if needed). The built app uses Express with test-only identity, storage and local HLS fixtures. It checks login, home, search, collection index/detail, watch, Blinks, standards, reporting, requests and seven studio tabs at 1366, 820 and 390 pixels. It plays video, submits requests and reports and starts reviews. Test fixtures are not part of the app or a substitute for integration testing.
+- Before launch repeat with real staging credentials, Bunny upload/encoding, native Safari and Android playback, quality, speed, captions, fullscreen, moderation, audience changes and direct access after revocation. Verify Vercel rewrites and non-cacheable responses. Check denied access at the provider as well as the app.
 
-## Data and uploads
+## Release blockers
 
-The existing Supabase migration filenames are intentionally retained for compatibility. Run `supabase/001_holostem_schema.sql` in Supabase, then optionally run `supabase/002_storage_policies.sql` for the public `videos` bucket. Existing `user_follows` database naming is also retained internally, while the UI presents the feature as **Subscriptions**.
+No hosted migration, identity-provider changes, legacy asset cleanup or production cutover is implied by this branch. Old deployments, Android TV clients, exposed CDN URLs, Cloudinary assets, service workers and previously saved media require separate retirement or containment. Updating browsers retire MPlace caches. Copies already held by users cannot be recalled. Hiding download controls cannot prevent recording.
 
-For uploads, configure Bunny Stream as the primary provider and Cloudinary as the direct-browser fallback using the variables documented in `.env.example`. Authenticated creators upload local video bytes directly to Bunny Stream via TUS; if Bunny fails before accepting the upload, the browser falls back to a signed direct Cloudinary upload. Raw video bytes must not pass through Express or serverless routes.
+The small-community storage model uses one versioned JSON document and conditional writes. Conflicts require refresh. Reads include a database check per segment. Load-test and normalise before growth. Add request limits, monitoring, upload cleanup, incident handling, tamper-resistant log export, retention and erasure procedures, consent renewal and a contact method for people without accounts. Initials are the current collection avatar format. No automatic moderation or audio separation is provided.
 
-## Production deployment
-
-The repository includes `vercel.json` and can be deployed directly to Vercel:
-
-1. Import the GitHub repository into Vercel.
-2. Configure the Supabase, auth redirect, and Cloudinary environment variables from `.env.example`.
-3. Build with `npm run build` and use Vite's default `dist` output.
-4. Add **simplichill.unrealcake8.site** as the production custom domain.
-5. Point the domain's DNS record to Vercel and redeploy after environment variables are saved.
-6. Set the production auth redirect URL to `https://simplichill.unrealcake8.site` in Supabase.
-
-Deploy this project only on its configured SimpliChill host.
-
-## Public Android video API
-
-The Android app can read the public catalog from:
-
-```text
-GET https://simplichill.unrealcake8.site/api/videos
-```
-
-Optional pagination parameters are supported:
-
-```text
-GET https://simplichill.unrealcake8.site/api/videos?limit=20&cursor=NEXT_CURSOR
-```
-
-`limit` defaults to `20` and is clamped to a maximum of `50`. The API only returns publicly published videos whose uploads are ready, using Bunny Stream as the primary provider and Cloudinary only for fallback uploads.
-
-Example response:
-
-```json
-{
-  "videos": [
-    {
-      "id": "2b6a4c25-1111-4222-8333-2cfc6b9b82a1",
-      "title": "Evening chill mix",
-      "description": "A relaxed SimpliChill upload.",
-      "thumbnailUrl": "https://vz-example.b-cdn.net/abc123/thumbnail.jpg",
-      "hlsUrl": "https://vz-example.b-cdn.net/abc123/playlist.m3u8",
-      "mp4FallbackUrl": null,
-      "durationSeconds": 0,
-      "createdAt": "2026-06-23T12:00:00.000Z",
-      "storageProvider": "bunny",
-      "isReady": true
-    }
-  ],
-  "nextCursor": null
-}
-```
-
-Android should call this endpoint with a normal HTTPS GET request, parse the `videos` array, and pass each `hlsUrl` to the player. If `nextCursor` is not `null`, request the next page by sending it back as the `cursor` query parameter. Native Android networking does not require browser CORS headers.
-
-If the endpoint returns an empty list, confirm that at least one uploaded content row is published and playable. Bunny Stream rows must have `status = 'published'`, `upload_status = 'ready'`, a Bunny `playlist.m3u8` `media_url`, and either `thumbnail_url` or `bunny_video_id` so the API can return a public Bunny thumbnail. Cloudinary fallback rows must have `status = 'published'`, a Cloudinary HTTPS `media_url`, and must not have `upload_status` set to `uploading`, `processing`, or `failed`; if `thumbnail_url` is missing, the API derives a safe Cloudinary poster URL from the playback URL. Direct external links and YouTube embeds are not included in this Android playback API.
-
-### Manual video ads
-
-The `/ads-admin` page lets designated administrators add a direct HTTPS MP4 URL, an optional HTTPS destination, skip timing, and enable or pause each ad. Upload the MP4 to a host that serves direct browser-playable video; Bunny player/embed URLs are not MP4 URLs. Ads run only on the full-video page, not the short-form feed. With no enabled ad, or if ads fail to load, the video is available normally.
-
-Before use, run `supabase/004_video_ads.sql` in the Supabase SQL editor and configure the server-only `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `AD_ADMIN_FIREBASE_UIDS` (comma-separated Firebase UIDs). Sign in with one of those Firebase accounts and visit `/ads-admin`. Never put the service key in a `VITE_` variable. Ad events are approximate client-reported counts, can be forged, and the admin list currently counts at most 10,000 event rows; they are not suitable for billing. No ads are created by default.
+Obtain qualified UAE regulatory and legal confirmation on media licensing, child digital safety, copyright, guardian consent, privacy notices, processing locations and cross-border transfers before using real submissions. Private access does not establish an exemption. Do not launch until all controls and operating procedures are verified.

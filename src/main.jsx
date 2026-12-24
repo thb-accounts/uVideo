@@ -1,20 +1,18 @@
-import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import '@fontsource-variable/archivo/index.css'
+import '@fontsource-variable/newsreader/index.css'
 import './index.css'
-import Startup from './components/Startup'
-import AuthProvider from './context/AuthProvider'
-
+import App from './App'
+localStorage.removeItem('mplace-offline-items-v2')
+localStorage.removeItem('mplace-offline-auto')
+if ('serviceWorker' in navigator)
+  navigator.serviceWorker
+    .getRegistration()
+    .then((r) => r?.update())
+    .catch(() => {})
 createRoot(document.getElementById('root')).render(
-  <StrictMode>
-    <BrowserRouter>
-      <AuthProvider>
-        <Startup />
-      </AuthProvider>
-    </BrowserRouter>
-  </StrictMode>,
+  <BrowserRouter>
+    <App />
+  </BrowserRouter>,
 )
-
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  navigator.serviceWorker.register('/sw.js').catch(error => console.warn('Offline setup failed:', error))
-}
