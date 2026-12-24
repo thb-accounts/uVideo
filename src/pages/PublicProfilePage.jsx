@@ -1,40 +1,22 @@
+import Poster from '../components/Poster'
 import { Link, useParams } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getCreatorProfile, getCreatorProfileById, isShortContent } from '../lib/contentApi'
-
-function ContentThumbnail({ item, portrait = false }) {
-  const mediaUrl = item.thumbnail_url || item.media_url || ''
-  const isVideo = !item.thumbnail_url && Boolean(item.media_url)
-
-  return (
-    <div className={`${portrait ? 'aspect-[9/16]' : 'aspect-video'} overflow-hidden bg-[#eef2ef]`}>
-      {mediaUrl ? (
-        isVideo
-          ? <video src={mediaUrl} className="h-full w-full object-cover" muted playsInline preload="metadata" />
-          : <img src={mediaUrl} alt="" className="h-full w-full object-cover" loading="lazy" />
-      ) : (
-        <div className="grid h-full place-items-center px-4 text-center text-sm text-[#66736b]">
-          {item.title || (portrait ? 'Untitled Blink' : 'Untitled video')}
-        </div>
-      )}
-    </div>
-  )
-}
 
 function ContentSection({ title, items, portrait = false }) {
   if (items.length === 0) return null
 
   return (
     <section className="mt-8">
-      <h2 className="mb-4 text-xl font-semibold text-[#202124]">{title}</h2>
+      <h2 className="mb-4 text-xl font-semibold text-[var(--app-text)]">{title}</h2>
       <div className={portrait
         ? 'grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5'
         : 'grid grid-cols-1 gap-4 sm:grid-cols-2 md:grid-cols-3'}>
         {items.map((item) => (
-          <Link key={item.id} to={`/video/${item.id}`} className="group overflow-hidden rounded-xl border bg-white">
-            <ContentThumbnail item={item} portrait={portrait} />
+          <Link key={item.id} to={`/video/${item.id}`} className="group overflow-hidden rounded-xl border bg-[var(--app-panel)]">
+            <div className={portrait?"portrait":""}><Poster item={item}/></div>
             <div className="p-3">
-              <p className="line-clamp-2 font-semibold text-[#202124] group-hover:text-[#185c3d]">
+              <p className="line-clamp-2 font-semibold text-[var(--app-text)] group-hover:text-[var(--brand-primary)]">
                 {item.title || (portrait ? 'Untitled Blink' : 'Untitled video')}
               </p>
             </div>
@@ -46,6 +28,7 @@ function ContentSection({ title, items, portrait = false }) {
 }
 
 export default function PublicProfilePage() {
+  const [format,setFormat]=useState("All")
   const { username: routeUsername = '', profileId = '' } = useParams()
   const [data, setData] = useState({ loading: true, error: '', profile: null, videos: [] })
 
@@ -80,14 +63,14 @@ export default function PublicProfilePage() {
 
   return (
     <main className="channel-layout mx-auto max-w-5xl p-5 md:p-8">
-      <section className="rounded-2xl border bg-white p-6">
+      <section className="rounded-xl border bg-[var(--app-panel)] p-6">
         <div className="flex items-center gap-4">
           {profile.avatar_url
             ? <img src={profile.avatar_url} alt="" className="h-20 w-20 rounded-full object-cover" />
-            : <div className="grid h-20 w-20 rounded-full bg-[#e8eee9] place-items-center text-2xl font-bold">{String(name).charAt(0).toUpperCase()}</div>}
+            : <div className="grid h-20 w-20 rounded-full bg-[var(--app-hover)] place-items-center text-2xl font-bold">{String(name).charAt(0).toUpperCase()}</div>}
           <div className="min-w-0">
             <h1 className="truncate text-2xl font-semibold">{name}</h1>
-            <p className="truncate text-sm text-[#66736b]">@{handle}</p>
+            <p className="truncate text-sm text-[var(--app-muted)]">@{handle}</p>
             {profile.bio ? <p className="mt-2 text-sm">{profile.bio}</p> : null}
           </div>
         </div>
@@ -98,11 +81,13 @@ export default function PublicProfilePage() {
       </section>
 
       {data.videos.length === 0
-        ? <div className="py-12 text-center text-sm text-[#66736b]">No posts yet</div>
+        ? <div className="py-12 text-center text-sm text-[var(--app-muted)]">No posts yet</div>
         : (
           <>
-            <ContentSection title="Videos" items={videos} />
-            <ContentSection title="Blinks" items={blinks} portrait />
+            <nav className="categories" aria-label="Channel format">{['All','Videos','Blinks'].map(name=><button key={name} aria-pressed={format===name} onClick={()=>setFormat(name)}>{name}</button>)}</nav>
+            {format!=='Blinks'&&<ContentSection title="Videos" items={videos} />}
+            {((format==='Videos'&&!videos.length)||(format==='Blinks'&&!blinks.length))&&<p>No {format.toLowerCase()} yet.</p>}
+            {format!=="Videos"&&<ContentSection title="Blinks" items={blinks} portrait />}
           </>
         )}
     </main>

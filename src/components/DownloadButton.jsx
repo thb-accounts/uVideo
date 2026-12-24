@@ -24,9 +24,9 @@ export default function DownloadButton({ item, compact = false }) {
     <button type="button" onClick={toggle} disabled={downloading || (!saved && (!online || !supported))}
       title={!supported && !saved ? 'Embedded videos cannot be downloaded' : saved?.persistent ? 'Remove download from this device' : 'Save to this device for offline watching'}
       aria-label={saved?.persistent ? 'Remove download' : 'Download for offline'}
-      className={compact ? 'flex min-h-11 flex-col items-center gap-1 text-xs text-white' : 'min-h-11 rounded-full border border-[var(--app-border)] bg-white px-4 text-sm font-bold hover:bg-[#e8f4ed]'}>
+      className={compact ? 'flex min-h-11 flex-col items-center gap-1 text-xs text-white' : 'min-h-11 rounded-full border border-[var(--app-border)] bg-[var(--app-panel)] px-4 text-sm font-bold hover:bg-[var(--brand-primary-soft)]'}>
       <span aria-hidden="true" className={compact ? 'text-2xl' : 'mr-2'}>{saved?.persistent ? '✓' : '↓'}</span>{label}
     </button>
-    {error && <p role="alert" className={`mt-2 max-w-64 rounded-lg p-2 text-xs ${compact ? 'bg-black/90 text-white' : 'bg-red-50 text-red-700'}`}>{error}</p>}
+    {error && <p role="alert" className={`mt-2 max-w-64 rounded-lg p-2 text-xs ${compact ? 'bg-black/90 text-white' : 'bg-red-950 text-red-300'}`}>{error}</p>}
   </div>
 }

@@ -114,3 +114,43 @@ a:hover .poster>:first-child{transform:scale(1.035)}
  .rows .initial{display:none}
  .rows .details{margin-top:0}
 }
+.auth-layout{display:grid;place-items:center;min-height:100dvh;padding:22px}
+.auth-box{width:min(100%,430px);padding:clamp(18px,4vw,35px);border:1px solid var(--app-border);border-radius:16px;background:var(--app-panel)}
+.auth-box .wordmark{margin-bottom:30px}
+.auth-box label input{margin-top:6px;background:var(--app-input)}
+.auth-box button{font-size:14px;min-height:42px}
+.auth-box button[aria-pressed=true]{box-shadow:inset 0 -2px var(--brand-primary)}
+.modes{position:absolute;top:14px;left:50%;transform:translateX(-50%);display:flex;background:#09090cea;padding:4px;border-radius:24px;z-index:40;white-space:nowrap}
+.modes button{font-size:14px;font-weight:600;padding:8px 18px;color:#bbb;border-radius:22px}
+.modes button[aria-pressed=true]{background:white;color:#17171a}
+.blink-stage [data-feed-index]>div:first-child{margin:auto;max-width:max(390px,57dvh)}
+.blink-stage [data-feed-index]{overflow:hidden}
+.watch-layout aside{min-width:0}
+.watch-layout aside h2{border-bottom:1px solid var(--app-border);padding-bottom:12px}
+.watch-layout aside .poster{border-radius:8px}
+.watch-layout button:hover:not(:disabled){border-color:#ff776b}
+.watch-layout section>div:has(>button){gap:8px}
+.portrait .poster{aspect-ratio:9/16}
+.channel-layout>section:first-child,.mobile-profile{border-top:4px solid var(--brand-primary)}
+.channel-layout .categories button{padding:8px 16px;font-size:14px;border-bottom:2px solid transparent}
+.channel-layout .categories [aria-pressed=true]{border-color:var(--brand-primary)}
+.channel-layout .poster{border-radius:0}
+.channel-layout .group:hover{border-color:#888}
+.moderation h2{scroll-margin-top:calc(var(--bar) + 12px)}
+.moderation p,.ads strong,.creator-layout,.profile-layout,.watch-layout{overflow-wrap:anywhere}
+.moderation .theme-card,.channel-layout .group{border-color:var(--app-border)}
+.ads label,.moderation label{font-size:14px}
+.ads form input{padding:11px}
+.ads form button{min-height:44px}
+.creator-layout label,.creator-layout section,.creator-layout footer{min-width:0}
+label:has(input[type=file]:focus-visible){outline:2px solid var(--brand-primary)}
+@media(min-width:960px){
+ .ads{display:grid;grid-template-columns:minmax(340px,1fr) minmax(260px,1fr);gap:0 32px;align-items:start}
+ .ads>div:first-child,.ads>[role=alert]{grid-column:1/-1}
+ .ads form{grid-column:1;grid-row:span 100}
+ .ads>:is(h2,.theme-card:not(form),p:not([role])){grid-column:2}
+}
+@media(max-width:640px){
+ .watch-layout button{padding-inline:10px;font-size:13px}
+ .profile-layout{padding-inline:8px}
+}

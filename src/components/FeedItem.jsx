@@ -1,3 +1,5 @@
+import {Volume2,Gamepad2,Play,Heart,Share2,Trash2} from 'lucide-react'
+import {Artwork} from './Poster'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -125,7 +127,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
             onClick={(event) => { event.stopPropagation(); setIsMuted(false) }}
             className="absolute inset-x-0 bottom-20 z-10 mx-auto w-fit rounded-full bg-black/70 px-4 py-2 text-sm font-bold text-white"
           >
-            🔊 Enable Sound
+            <Volume2 className="inline" size={18}/> Enable Sound
           </button>
         )}
       </div>
@@ -135,7 +137,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
   if (item.type === 'mini') {
     return (
       <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-[var(--brand-olive)] to-[var(--brand-black)] text-white">
-        <div className="text-6xl mb-4">🎮</div>
+        <div className="text-6xl mb-4"><Gamepad2/></div>
         <p className="text-2xl font-bold">Mini Experience</p>
         <p className="mt-2 max-w-xs text-center text-white/70 text-base">
           Tap Open to play and earn points
@@ -164,7 +166,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
             onClick={(e) => { e.stopPropagation(); setIsMuted(false); }}
             className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 px-6 text-center text-base font-bold text-white"
           >
-            🔊 Enable Sound
+            <Volume2 className="inline" size={18}/> Enable Sound
           </button>
         )}
       </div>
@@ -208,7 +210,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
             onClick={(e) => { e.stopPropagation(); setIsMuted(false); }}
             className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 px-6 text-center text-base font-bold text-white"
           >
-            🔊 Enable Sound/Captions
+            <Volume2 className="inline" size={18}/> Enable Sound/Captions
           </button>
         )}
       </div>
@@ -216,10 +218,10 @@ function FeedPlayer({ item, isActive, isPaused }) {
   }
 
   return (
-    <div className="flex h-full w-full flex-col items-center justify-center bg-gradient-to-b from-slate-900 to-black text-white px-8 text-center">
-      <div className="text-5xl mb-4">📚</div>
-      <p className="text-xl font-bold">{item.title}</p>
-      <p className="mt-2 text-white/60 text-sm">{item.description}</p>
+    <div className="flex h-full w-full flex-col items-center justify-center relative bg-black text-white px-12 text-center">
+      <div className="text-5xl mb-4"><div className="absolute inset-0 opacity-40"><Artwork item={item}/></div></div>
+      <p className="relative text-xl font-bold">{item.title}</p>
+      <p className="relative mt-2 text-white/80 text-sm">{item.description}</p>
     </div>
   )
 }
@@ -321,7 +323,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
           {(isPaused || forcePaused) && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-30">
               <div className="h-16 w-16 flex items-center justify-center rounded-full bg-black/40 text-white text-3xl">
-                ▶️
+                <Play/>
               </div>
             </div>
           )}
@@ -331,7 +333,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
 
         {/* Bottom-left: creator info + caption */}
-        <div className={`pointer-events-none absolute bottom-0 left-0 right-20 z-30 p-4 text-white ${immersive ? 'pb-8' : 'pb-24 lg:pb-8'}`}>
+        <div className={`pointer-events-none absolute bottom-0 left-0 right-20 z-30 p-4 text-white ${immersive ? 'pb-8' : 'pb-8'}`}>
           <div className="pointer-events-auto">
             {item?.username && (
               <Link
@@ -366,7 +368,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
               </span>
               <Link
                 to={`/video/${item.id}`}
-                className="inline-block rounded-full bg-[rgba(62,75,47,0.85)] backdrop-blur px-2.5 py-0.5 text-xs font-semibold hover:bg-[var(--brand-leaf)]"
+                className="inline-block rounded-full bg-black/70 backdrop-blur px-2.5 py-0.5 text-xs font-semibold hover:bg-[var(--brand-leaf)]"
               >
                 View page ↗
               </Link>
@@ -375,7 +377,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
         </div>
 
         {/* Right action rail */}
-        <div className={`absolute right-3 z-30 flex flex-col items-center gap-4 pb-2 lg:right-2 lg:gap-5 ${immersive ? 'bottom-8' : 'bottom-24 lg:bottom-8'}`}>
+        <div className={`absolute right-3 z-30 flex flex-col items-center gap-4 pb-2 lg:right-2 lg:gap-5 ${immersive ? 'bottom-8' : 'bottom-8'}`}>
           {/* Creator avatar */}
           <div className="relative">
             <Link to={item?.username ? `/u/${item.username}` : '#'}>
@@ -406,7 +408,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
             <span
               className={`text-4xl leading-none transition-transform duration-150 lg:text-3xl ${liked ? 'scale-125' : 'group-active:scale-125'}`}
             >
-              {liked ? '❤️' : '🤍'}
+              <Heart size={28} fill={liked?"#ff6657":"none"}/>
             </span>
             <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">{likeCount}</span>
           </button>
@@ -421,7 +423,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
             className="flex flex-col items-center gap-1"
             aria-label="Share"
           >
-            <span className="text-4xl leading-none lg:text-3xl">↪</span>
+            <span className="text-4xl leading-none lg:text-3xl"><Share2 size={25}/></span>
             <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">Share</span>
           </button>
 
@@ -432,7 +434,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
               className="flex flex-col items-center gap-1"
               aria-label="Delete"
             >
-              <span className="text-3xl leading-none lg:text-2xl">🗑️</span>
+              <span className="text-3xl leading-none lg:text-2xl"><Trash2/></span>
               <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">Delete</span>
             </button>
           )}

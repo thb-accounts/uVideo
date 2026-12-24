@@ -41,7 +41,7 @@ export default function HomePage(){
   const online=useOnline()
   const { items: offlineItems } = useOfflineLibrary()
   const params=new URLSearchParams(location.search)
-  const requestedCategory=params.get('category')||'All'
+  const requestedCategory=params.get("category")==="Tutorial"?"Tutorials":params.get("category")||"All"
   const requestedSearch=params.get('search')||''
   const [videos,setVideos]=useState([])
   const [loading,setLoading]=useState(true)
@@ -49,7 +49,7 @@ export default function HomePage(){
   const [avatars,setAvatars]=useState({})
   const [list,setList]=useState(false)
   const [sort,setSort]=useState('latest')
-  const categories = useMemo(() => [...new Set([...baseCategories, ...videos.map(video => video.category).filter(Boolean)])].slice(0, 12), [videos])
+  const categories = useMemo(() => [...new Set([...baseCategories, ...videos.map(video => video.category==="Tutorial"?"Tutorials":video.category).filter(Boolean)])].slice(0, 12), [videos])
 
   useEffect(()=>{
     let cancelled=false; setLoading(true); setError('')

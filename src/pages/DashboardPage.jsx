@@ -1,4 +1,5 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
+import {Zap} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { fetchContent, fetchProfileAvatarsByUserIds } from '../lib/contentApi'
 import FeedItem from '../components/FeedItem'
@@ -146,11 +147,11 @@ export default function DashboardPage({ mobileOnly = false }) {
 
   if (feed.length === 0) {
     return (
-      <div className={`flex ${mobileOnly ? 'h-dvh' : 'blinks-height'} w-full flex-col items-center justify-center bg-[#101a14] text-white gap-4`}>
-        <div className="text-4xl">📭</div>
+      <div className={`flex ${mobileOnly ? 'h-dvh' : 'blinks-height'} w-full flex-col items-center justify-center bg-[#101012] text-white gap-4`}>
+        <div className="text-4xl"><Zap size={32}/></div>
         {loadError && <p className="max-w-xs rounded-xl brand-error p-3 text-center text-sm">{loadError}</p>}
         <p className="max-w-xs text-center text-xl font-semibold">
-          {!online ? 'No Blinks saved yet. Browse Blinks while online first.' : tab === 'explore' ? 'No explore posts yet from @MVideoexplore' : 'No content yet'}
+          {!online ? 'No Blinks saved yet. Browse Blinks while online first.' : tab === 'explore' ? 'No Explore posts yet' : 'No content yet'}
         </p>
         {tab === 'explore' ? (
           <Link to="/blinks" className="rounded-full brand-button px-6 py-2 font-semibold">
@@ -166,23 +167,17 @@ export default function DashboardPage({ mobileOnly = false }) {
   }
 
   return (
-    <div className="relative">
+    <div className="relative blink-stage">
       {!online && <div className="fixed right-4 top-20 z-40 rounded-full bg-black/80 px-3 py-1 text-xs text-white">Offline · saved Blinks</div>}
-      {!mobileOnly && <button
-        onClick={() => cycleMode(1)}
-        className="absolute left-1/2 top-3 z-40 -translate-x-1/2 rounded-full bg-black/40 px-3 py-1 text-xs font-semibold text-white backdrop-blur lg:block"
-      >
-        {tab === 'for-you' ? 'For You' : 'Explore'} · Swipe ↔
-      </button>}
-
+      {!mobileOnly && <nav className="modes" aria-label="Blink feeds">{feedModes.map(mode=><button key={mode} aria-pressed={tab===mode} onClick={()=>updateMode(mode)}>{mode==='for-you'?'For You':'Explore'}</button>)}</nav>}
       <div
         ref={containerRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className={`${mobileOnly ? 'h-dvh lg:hidden' : 'blinks-height'} overflow-y-scroll snap-y snap-mandatory bg-[#101a14]`}
+        className={`${mobileOnly ? 'h-dvh lg:hidden' : 'blinks-height'} overflow-y-scroll snap-y snap-mandatory bg-[#101012]`}
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        <style>{`div::-webkit-scrollbar{display:none}`}</style>
+        
         {feed.map((item, index) => (
           <div
             key={item.id}

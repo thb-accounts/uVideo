@@ -1,3 +1,4 @@
+import {Scissors} from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 
 const ratios = {
@@ -112,35 +113,35 @@ export default function EditorPage() {
     setExporting(false); setProgress(1); setMessage('Export complete. Upload the file through MPlace Create whenever you are ready.')
   }
 
-  return <div className="min-h-[calc(100dvh-4rem)] bg-[#f8f9fa] text-[#202124]">
+  return <div className="min-h-[calc(100dvh-4rem)] bg-[var(--app-bg)] text-[var(--app-text)]">
     <canvas ref={canvasRef} className="hidden" />
-    <div className="border-b border-[#dadce0] bg-white px-5 py-4 sm:px-8">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-        <div><p className="text-xs font-medium uppercase tracking-[.14em] text-[#1f6f4a]">MPlace Editor</p><h1 className="text-xl font-medium">Create locally. Export to your device.</h1></div>
-        <label className="cursor-pointer rounded-full bg-[#1f6f4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#185c3d]">Import video<input type="file" accept="video/*" className="hidden" onChange={e=>chooseFile(e.target.files?.[0])}/></label>
+    <div className="border-b border-[var(--app-border)] bg-[var(--app-panel)] px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4">
+        <div><p className="text-xs font-medium uppercase tracking-[.14em] text-[var(--brand-primary)]">MPlace Editor</p><h1 className="text-xl font-medium">Video editor</h1></div>
+        <label className="cursor-pointer rounded-full bg-[#b9382e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--brand-primary)]">Import video<input type="file" accept="video/*" className="sr-only" onChange={e=>chooseFile(e.target.files?.[0])}/></label>
       </div>
     </div>
 
-    {!source ? <div className="mx-auto grid max-w-3xl place-items-center px-5 py-24 text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-[#e7f3ec] text-3xl">✂</div><h2 className="mt-5 text-2xl font-medium">Start a new edit</h2><p className="mt-2 text-sm leading-6 text-[#5f6368]">Your source video stays on this device. MPlace Editor does not publish it or upload it to your account.</p></div></div> :
-    <div className="mx-auto grid max-w-7xl gap-5 p-5 sm:p-8 lg:grid-cols-[1fr_320px]">
+    {!source ? <div className="mx-auto mt-10 grid w-[90%] max-w-3xl place-items-center rounded-xl border border-dashed border-white/20 bg-white/5 px-5 py-20 text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[var(--brand-primary-soft)] text-3xl"><Scissors/></div><h2 className="mt-5 text-2xl font-medium">Start a new edit</h2><p className="mt-2 text-sm leading-6 text-[var(--app-muted)]">Your source video stays on this device. MPlace Editor does not publish it or upload it to your account.</p></div></div> :
+    <div className="mx-auto grid max-w-7xl gap-5 p-5 sm:p-8 lg:grid-cols-[minmax(0,1fr)_300px]">
       <section className="min-w-0">
-        <div className="grid min-h-[420px] place-items-center overflow-hidden rounded-2xl bg-[#111] p-4">
+        <div className="grid min-h-[30vh] place-items-center overflow-hidden rounded-xl bg-[#111] p-4">
           <video ref={videoRef} src={source} onLoadedMetadata={loaded} controls className={`max-h-[65dvh] max-w-full ${ratio==='blink'?'aspect-[9/16]':ratio==='square'?'aspect-square':'aspect-video'} object-contain`} />
         </div>
-        <div className="mt-4 rounded-2xl border border-[#dadce0] bg-white p-5">
-          <div className="flex items-center justify-between"><h2 className="font-medium">Trim</h2><span className="text-xs text-[#5f6368]">{formatTime(selection)} selected</span></div>
-          <label className="mt-4 block text-xs text-[#5f6368]">Start · {formatTime(start)}<input className="mt-2 w-full accent-[#1f6f4a]" type="range" min="0" max={duration||1} step=".1" value={start} onChange={e=>{const v=Math.min(Number(e.target.value),end-.1);setStart(v);seek(v)}}/></label>
-          <label className="mt-3 block text-xs text-[#5f6368]">End · {formatTime(end)}<input className="mt-2 w-full accent-[#1f6f4a]" type="range" min="0" max={duration||1} step=".1" value={end} onChange={e=>{const v=Math.max(Number(e.target.value),start+.1);setEnd(v);seek(v)}}/></label>
+        <div className="mt-4 rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)] p-5">
+          <div className="flex items-center justify-between"><h2 className="font-medium">Trim</h2><span className="text-xs text-[var(--app-muted)]">{formatTime(selection)} selected</span></div>
+          <label className="mt-4 block text-xs text-[var(--app-muted)]">Start · {formatTime(start)}<input className="mt-2 w-full accent-[var(--brand-primary)]" type="range" min="0" max={duration||1} step=".1" value={start} onChange={e=>{const v=Math.min(Number(e.target.value),end-.1);setStart(v);seek(v)}}/></label>
+          <label className="mt-3 block text-xs text-[var(--app-muted)]">End · {formatTime(end)}<input className="mt-2 w-full accent-[var(--brand-primary)]" type="range" min="0" max={duration||1} step=".1" value={end} onChange={e=>{const v=Math.max(Number(e.target.value),start+.1);setEnd(v);seek(v)}}/></label>
         </div>
       </section>
 
       <aside className="space-y-4">
-        <div className="rounded-2xl border border-[#dadce0] bg-white p-5"><h2 className="font-medium">Format</h2><div className="mt-3 grid gap-2">{Object.entries(ratios).map(([key,value])=><button key={key} onClick={()=>setRatio(key)} className={`rounded-xl border px-3 py-2.5 text-left text-sm ${ratio===key?'border-[#1f6f4a] bg-[#e7f3ec] text-[#185c3d]':'border-[#dadce0] hover:bg-[#f8f9fa]'}`}>{value.label}</button>)}</div></div>
-        <div className="rounded-2xl border border-[#dadce0] bg-white p-5"><h2 className="font-medium">Text</h2><input value={overlay} onChange={e=>setOverlay(e.target.value)} maxLength={80} placeholder="Add text to the video" className="mt-3 w-full rounded-xl border border-[#dadce0] px-3 py-2.5 text-sm outline-none focus:border-[#1f6f4a]"/></div>
-        <div className="rounded-2xl border border-[#dadce0] bg-white p-5"><div className="flex justify-between"><h2 className="font-medium">Audio</h2><span className="text-xs text-[#5f6368]">{Math.round(volume*100)}%</span></div><input className="mt-3 w-full accent-[#1f6f4a]" type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);if(videoRef.current)videoRef.current.volume=v}}/></div>
-        <button disabled={exporting||selection<=0} onClick={exportVideo} className="w-full rounded-full bg-[#1f6f4a] px-5 py-3 text-sm font-medium text-white disabled:opacity-50">{exporting?`Exporting · ${Math.round(progress*100)}%`:'Export to device'}</button>
-        {message&&<p className="rounded-xl bg-[#e7f3ec] p-3 text-xs leading-5 text-[#185c3d]">{message}</p>}
-        <p className="text-xs leading-5 text-[#5f6368]">Export currently uses WebM for a completely local browser workflow. Nothing is sent to MPlace.</p>
+        <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)] p-5"><h2 className="font-medium">Format</h2><div className="mt-3 grid gap-2">{Object.entries(ratios).map(([key,value])=><button key={key} onClick={()=>setRatio(key)} className={`rounded-xl border px-3 py-2.5 text-left text-sm ${ratio===key?'border-[var(--brand-primary)] bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]':'border-[var(--app-border)] hover:bg-[var(--app-bg)]'}`}>{value.label}</button>)}</div></div>
+        <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)] p-5"><h2 className="font-medium">Text</h2><input value={overlay} onChange={e=>setOverlay(e.target.value)} maxLength={80} placeholder="Add text to the video" className="mt-3 w-full rounded-xl border border-[var(--app-border)] px-3 py-2.5 text-sm outline-none focus:border-[var(--brand-primary)]"/></div>
+        <div className="rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)] p-5"><div className="flex justify-between"><h2 className="font-medium">Audio</h2><span className="text-xs text-[var(--app-muted)]">{Math.round(volume*100)}%</span></div><input className="mt-3 w-full accent-[var(--brand-primary)]" type="range" min="0" max="1" step=".05" value={volume} onChange={e=>{const v=Number(e.target.value);setVolume(v);if(videoRef.current)videoRef.current.volume=v}}/></div>
+        <button disabled={exporting||selection<=0} onClick={exportVideo} className="w-full rounded-full bg-[#b9382e] px-5 py-3 text-sm font-medium text-white disabled:opacity-50">{exporting?`Exporting · ${Math.round(progress*100)}%`:'Export to device'}</button>
+        {message&&<p className="rounded-xl bg-[var(--brand-primary-soft)] p-3 text-xs leading-5 text-[var(--brand-primary)]">{message}</p>}
+        <p className="text-xs leading-5 text-[var(--app-muted)]">Export currently uses WebM for a completely local browser workflow. Nothing is sent to MPlace.</p>
       </aside>
     </div>}
   </div>
