@@ -716,3 +716,29 @@ details button {
     transition: none !important;
   }
 }
+.google-login {
+  width: 100%;
+  background: white;
+  color: #1f1f1f;
+  border-color: #747775;
+  font-weight: 550;
+}
+.google-login:hover {
+  color: #1f1f1f;
+  background: #f1f4fa;
+}
+.login-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #585851;
+  font-size: 14px;
+  margin: 20px 0;
+}
+.login-divider::before,
+.login-divider::after {
+  content: '';
+  height: 1px;
+  background: var(--line);
+  flex: 1;
+}

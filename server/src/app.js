@@ -108,7 +108,10 @@ export function createApp({
     check(token, 401)
     const payload = await verify(token).catch(() => null)
     check(
-      payload?.sub && payload.firebase?.sign_in_provider === 'password',
+      payload?.sub &&
+        (payload.firebase?.sign_in_provider === 'password' ||
+          (payload.firebase?.sign_in_provider === 'google.com' &&
+            payload.email_verified === true)),
       401,
     )
     req.snapshot = await store.load()

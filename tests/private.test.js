@@ -233,3 +233,34 @@ test('HTTP boundaries across collections, reports, media, admin and legacy route
   )
   assert.equal((await call('media/film/playlist.m3u8', 'member')).status, 404)
 })
+test('verified Google accounts require a provisioned UID and preserve roles', async (t) => {
+  const call = await client(
+    t,
+    createApp({
+      admins: ['desk'],
+      store: { load: async () => ({ body: empty() }) },
+      verify: async (token) => {
+        const [sub, provider, verified] = token.split(':')
+        return {
+          sub,
+          email: 'same@example.org',
+          email_verified: verified === 'yes',
+          exp: 2100000000,
+          firebase: { sign_in_provider: provider },
+        }
+      },
+    }),
+  )
+  for (const [token, status] of [
+    ['member:google.com:yes', 200],
+    ['desk:google.com:yes', 200],
+    ['unknown:google.com:yes', 403],
+    ['desk:google.com:no', 401],
+    ['desk:anonymous:yes', 401],
+    ['member:password:no', 200],
+  ]) {
+    assert.equal((await call('session', token, {})).status, status)
+  }
+  assert.equal((await call('studio', 'member:google.com:yes')).status, 403)
+  assert.equal((await call('studio', 'desk:google.com:yes')).status, 200)
+})
