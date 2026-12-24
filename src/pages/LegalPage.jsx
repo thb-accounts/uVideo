@@ -91,7 +91,6 @@ export default function LegalPage({ policy }) {
       <BrandLogo />
       <article className="mt-10 space-y-7">
         <header className="border-b border-white/15 pb-6">
-          <p className="eyebrow">Draft for review</p>
           <h1 className="my-3 text-3xl font-bold sm:text-4xl">{title}</h1>
           <p className="leading-7">{intro}</p>
         </header>
