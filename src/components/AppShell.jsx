@@ -1,4 +1,4 @@
-import '@fontsource-variable/inter/latin.css'
+import '@fontsource-variable/inter/index.css'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import BrandLogo from './BrandLogo'
