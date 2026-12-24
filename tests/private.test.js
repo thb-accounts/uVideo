@@ -264,3 +264,46 @@ test('verified Google accounts require a provisioned UID and preserve roles', as
   assert.equal((await call('studio', 'member:google.com:yes')).status, 403)
   assert.equal((await call('studio', 'desk:google.com:yes')).status, 200)
 })
+
+test('server uses the same default Firebase project as the browser and respects overrides', async (t) => {
+  const { verifyFirebaseIdToken } =
+    await import('../server/src/lib/identity.js')
+  const { generateKeyPairSync, sign } = await import('node:crypto')
+  const { publicKey, privateKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+  })
+  const env = process.env
+  t.after(() => {
+    process.env = env
+  })
+  process.env = {
+    ...env,
+    FIREBASE_PROJECT_ID: '',
+    VITE_FIREBASE_PROJECT_ID: '',
+  }
+  const now = Math.floor(Date.now() / 1000)
+  const unsigned = [
+    { alg: 'RS256', kid: 'fixture' },
+    {
+      aud: 'mplace-id',
+      iss: 'https://securetoken.google.com/mplace-id',
+      sub: 'member',
+      iat: now,
+      exp: now + 60,
+    },
+  ]
+    .map((value) => Buffer.from(JSON.stringify(value)).toString('base64url'))
+    .join('.')
+  const token =
+    unsigned +
+    '.' +
+    sign('RSA-SHA256', Buffer.from(unsigned), privateKey).toString('base64url')
+  t.mock.method(globalThis, 'fetch', async () =>
+    Response.json({
+      fixture: publicKey.export({ type: 'spki', format: 'pem' }),
+    }),
+  )
+  assert.equal((await verifyFirebaseIdToken(token)).sub, 'member')
+  process.env.FIREBASE_PROJECT_ID = 'other-project'
+  await assert.rejects(verifyFirebaseIdToken(token), /project mismatch/)
+})

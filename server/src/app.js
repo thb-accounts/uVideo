@@ -4,7 +4,7 @@ import helmet from 'helmet'
 import { Readable } from 'node:stream'
 import { createHash } from 'node:crypto'
 import { ZodError } from 'zod'
-import { verifyFirebaseIdToken } from './lib/identity.js'
+import { IdentityError, verifyFirebaseIdToken } from './lib/identity.js'
 import { getAdminSupabase } from './lib/supabaseServer.js'
 import { getBunnyStreamConfig } from './lib/bunnyStream.js'
 import { allowed, catalog, change, check, member } from './editorial.js'
@@ -106,7 +106,10 @@ export function createApp({
       req.get('Authorization')?.match(/^Bearer (.+)$/)?.[1] ||
       req.headers.cookie?.match(/(?:^|; *)mp=([^;]+)/)?.[1]
     check(token, 401)
-    const payload = await verify(token).catch(() => null)
+    const payload = await verify(token).catch(error=>{
+      if(error instanceof IdentityError) throw error
+      return null
+    })
     check(
       payload?.sub &&
         (payload.firebase?.sign_in_provider === 'password' ||
@@ -151,6 +154,7 @@ export function createApp({
   app.use((req, res) => res.sendStatus(404))
   app.use((err, req, res, next) => {
     if (res.headersSent) return next(err)
+    if(err instanceof IdentityError) return res.status(err.status).json({error:err.message})
     const status = err instanceof ZodError ? 400 : err.status || 500
     res
       .status(status)
