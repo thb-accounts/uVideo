@@ -1,3 +1,5 @@
+import Poster from '../components/Poster'
+import {Heart,Share2,VideoOff} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -27,11 +29,11 @@ function Player({ item }) {
   if (isYoutube) return <iframe title={item.title} src={`${embedUrl(item.media_url)}?rel=0`} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
   if (isBunnyStreamContent(item)) return <iframe src={bunnyEmbedUrl(item)} className="h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen title={item.title || 'Video'} />
   if (item.media_url) return <video src={item.media_url} className="h-full w-full object-contain" controls playsInline preload="metadata" controlsList="nodownload" onContextMenu={(event) => event.preventDefault()} />
-  return <div className="grid h-full place-items-center bg-gradient-to-br from-[#e8f4ed] to-[#f5f7f5] text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-2xl bg-white text-2xl text-[#126341] shadow-sm">▶</div><p className="mt-4 font-bold text-[#142019]">Preview unavailable</p></div></div>
+  return <div className="grid h-full place-items-center bg-[var(--app-panel)] text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[var(--app-panel)] text-2xl text-[var(--brand-primary)] shadow-sm"><VideoOff size={30}/></div><p className="mt-4 font-bold text-[var(--app-text)]">Preview unavailable</p></div></div>
 }
 
 function Recommendation({ item, avatarUrl='' }) {
-  return <Link to={`/video/${item.id}`} className="group grid grid-cols-[168px_1fr] gap-3"><div className="aspect-video overflow-hidden rounded-xl border border-[var(--app-border)] bg-gradient-to-br from-[#e8f4ed] to-[#f5f7f5]">{item.thumbnail_url ? <img src={item.thumbnail_url} alt="" className="h-full w-full object-cover" /> : <div className="grid h-full place-items-center text-lg font-black text-[#126341]">▶</div>}</div><div className="min-w-0"><h3 className="line-clamp-2 text-sm font-bold leading-5 text-[var(--app-text)] group-hover:text-[var(--brand-primary)]">{item.title}</h3><div className="mt-1 flex items-center gap-1.5">{avatarUrl?<img src={avatarUrl} alt="" className="h-5 w-5 rounded-full object-cover"/>:null}<p className="truncate text-xs text-[var(--app-muted)]">@{item.username || 'mplace'}</p></div><p className="text-xs text-[var(--app-muted)]">{relativeDate(item.created_at)}</p></div></Link>
+  return <Link to={`/video/${item.id}`} className="group grid grid-cols-[40%_minmax(0,1fr)] gap-3"><Poster item={item}/><div className="min-w-0"><h3 className="line-clamp-2 text-sm font-bold leading-5 text-[var(--app-text)] group-hover:text-[var(--brand-primary)]">{item.title}</h3><div className="mt-1 flex items-center gap-1.5">{avatarUrl?<img src={avatarUrl} alt="" className="h-5 w-5 rounded-full object-cover"/>:null}<p className="truncate text-xs text-[var(--app-muted)]">@{item.username || 'mplace'}</p></div><p className="text-xs text-[var(--app-muted)]">{relativeDate(item.created_at)}</p></div></Link>
 }
 
 export default function VideoPage() {
@@ -96,28 +98,28 @@ export default function VideoPage() {
   if (!item) return <div className="grid min-h-[70vh] place-items-center text-center"><div><p className="text-xl font-bold">Video not found.</p><Link to="/" className="mt-3 inline-block text-[var(--brand-primary)]">Return home</Link></div></div>
 
   return (
-    <div className="mx-auto grid watch-layout max-w-[1600px] gap-8 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_390px]">
+    <div className="mx-auto grid watch-layout max-w-[1600px] gap-8 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section className="min-w-0">
         {useSaved && <p className="mb-4 text-sm text-[var(--app-muted)]">MPlace Offline · <Link to={item.type === 'short' || item.type === 'slim' ? '/blinks' : '/'} className="font-semibold text-[var(--brand-primary)]">Back to saved videos</Link></p>}
-        <div className="aspect-video overflow-hidden rounded-[18px] bg-black shadow-sm">{item.offline_media ? <OfflineVideo src={item.media_url} controls className="h-full w-full object-contain" /> : <PrerollPlayer key={id}><Player item={item} /></PrerollPlayer>}</div>
+        <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-sm">{item.offline_media ? <OfflineVideo src={item.media_url} controls className="h-full w-full object-contain" /> : <PrerollPlayer key={id}><Player item={item} /></PrerollPlayer>}</div>
         <h1 className="mt-4 text-xl font-extrabold leading-tight tracking-[-0.02em] sm:text-2xl">{item.title}</h1>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--app-border)] pb-5">
           <Link to={item.user_id ? `/channel/${item.user_id}` : item.username ? `/u/${encodeURIComponent(item.username)}` : '#'} className="flex min-w-0 items-center gap-3">
-            {avatarUrl ? <img src={avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-[#126341] font-black text-white">{(item.username || 'M')[0].toUpperCase()}</span>}
+            {avatarUrl ? <img src={avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-[#b9382e] font-black text-white">{(item.username || 'M')[0].toUpperCase()}</span>}
             <span className="min-w-0"><strong className="block truncate text-sm">{item.username || 'MPlace creator'}</strong><small className="text-[var(--app-muted)]">View channel</small></span>
           </Link>
           <div className="flex flex-wrap gap-2">
             <DownloadButton item={item}/>
-            <button onClick={toggleLike} disabled={likeDisabled} aria-label={liked ? 'Unlike' : 'Like'} aria-pressed={liked} className={`min-h-11 rounded-xl px-4 text-sm font-bold transition ${liked ? 'bg-[#126341] text-white' : 'border border-[var(--app-border)] bg-white hover:bg-[#e8f4ed] hover:text-[#126341]'}`}>{liked ? '♥' : '♡'} {likeCount} <span className="ml-1">{liked ? 'Liked' : 'Like'}</span></button>
-            <button onClick={handleShare} className="min-h-11 rounded-xl border border-[var(--app-border)] bg-white px-4 text-sm font-bold hover:bg-[#e8f4ed] hover:text-[#126341]">Share</button>
-            {isOwner && <button onClick={() => setShowDeleteModal(true)} className="min-h-11 rounded-xl border border-red-200 bg-red-50 px-4 text-sm font-bold text-red-700 hover:bg-red-100">Delete</button>}
+            <button onClick={toggleLike} disabled={likeDisabled} aria-label={liked ? 'Unlike' : 'Like'} aria-pressed={liked} className={`min-h-11 rounded-xl px-4 text-sm font-bold transition ${liked ? 'bg-[#b9382e] text-white' : 'border border-[var(--app-border)] bg-[var(--app-panel)] hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]'}`}><Heart className="inline" size={17} fill={liked?"currentColor":"none"}/> {likeCount} <span className="ml-1">{liked ? 'Liked' : 'Like'}</span></button>
+            <button onClick={handleShare} className="min-h-11 rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)] px-4 text-sm font-bold hover:bg-[var(--brand-primary-soft)] hover:text-[var(--brand-primary)]"><Share2 size={16} className="mr-2 inline"/>Share</button>
+            {isOwner && <button onClick={() => setShowDeleteModal(true)} className="min-h-11 rounded-xl border border-red-200 bg-red-950 px-4 text-sm font-bold text-red-300 hover:bg-red-900">Delete</button>}
           </div>
         </div>
-        {likeError && <p role="alert" className="mt-3 text-sm text-red-700">{likeError}</p>}
-        <div className="theme-card mt-5 rounded-[18px] border p-4"><p className="text-sm font-bold">{[item.category || 'Video', relativeDate(item.created_at)].filter(Boolean).join(' · ')}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--app-muted)]">{item.description || 'A video shared on MPlace Videos.'}</p></div>
+        {likeError && <p role="alert" className="mt-3 text-sm text-red-300">{likeError}</p>}
+        <div className="theme-card mt-5 rounded-xl p-5 leading-7"><p className="text-sm font-bold">{[item.category || 'Video', relativeDate(item.created_at)].filter(Boolean).join(' · ')}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--app-muted)]">{item.description || 'A video shared on MPlace Videos.'}</p></div>
       </section>
       <aside className="space-y-4"><h2 className="text-lg font-extrabold tracking-[-0.02em]">{useSaved ? 'Also on this device' : 'Up next'}</h2>{recommendations.map((video) => <Recommendation key={video.id} item={video} avatarUrl={catalogAvatars[video.user_id] || video.avatar_url || ''} />)}{recommendations.length === 0 && <p className="text-sm text-[var(--app-muted)]">More videos are on the way.</p>}</aside>
-      {showDeleteModal && <div className="fixed inset-0 z-[70] grid place-items-center bg-[#142019]/45 p-4" onClick={() => setShowDeleteModal(false)}><div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold">Delete this video?</h2><p className="mt-2 text-sm text-[var(--app-muted)]">This action cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowDeleteModal(false)} className="rounded-xl px-4 py-2 text-sm font-bold">Cancel</button><button onClick={handleDelete} disabled={deleting} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">{deleting ? 'Deleting…' : 'Delete'}</button></div></div></div>}
+      {showDeleteModal && <div className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4" onClick={() => setShowDeleteModal(false)}><div className="w-full max-w-sm rounded-xl bg-[var(--app-panel)] p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold">Delete this video?</h2><p className="mt-2 text-sm text-[var(--app-muted)]">This action cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowDeleteModal(false)} className="rounded-xl px-4 py-2 text-sm font-bold">Cancel</button><button onClick={handleDelete} disabled={deleting} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">{deleting ? 'Deleting…' : 'Delete'}</button></div></div></div>}
     </div>
   )
 }

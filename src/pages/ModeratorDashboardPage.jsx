@@ -42,11 +42,11 @@ export default function ModeratorDashboardPage() {
 
   if (!allowed) return <div className="p-6">Moderator/admin access only.</div>
 
-  return <div className="p-4 space-y-4">
-    <h1 className="text-2xl font-bold">Community management workspace</h1>
-    <p className="text-sm theme-muted">Designed for non-programmers: pick a filter, review a case, and click a plain-language action.</p>
+  return <div className="moderation mx-auto max-w-6xl p-5 sm:p-8 space-y-4">
+    <h1 className="text-2xl font-bold">Community moderation</h1>
+    <nav className="categories"><a href="#posts">Posts</a><a href="#reports">Reports</a></nav>
 
-    <div className="theme-card border rounded p-3 grid md:grid-cols-4 gap-3">
+    <div className="theme-card border rounded-xl p-5 grid md:grid-cols-4 gap-3">
       <label className="text-sm">Post status
         <select className="theme-input rounded border p-2 w-full mt-1" value={filters.status} onChange={(e) => setFilters((f) => ({ ...f, status: e.target.value }))}>{statusOptions.map((s) => <option key={s} value={s}>{s}</option>)}</select>
       </label>
@@ -60,38 +60,38 @@ export default function ModeratorDashboardPage() {
     </div>
 
     <div className="grid md:grid-cols-3 gap-3">
-      <div className="theme-card border rounded p-3"><p className="text-sm theme-muted">Posts needing review</p><p className="text-2xl font-bold">{actionableQueue.length}</p></div>
-      <div className="theme-card border rounded p-3"><p className="text-sm theme-muted">Open reports</p><p className="text-2xl font-bold">{openReports.length}</p></div>
-      <div className="theme-card border rounded p-3"><p className="text-sm theme-muted">Total queue items</p><p className="text-2xl font-bold">{queue.length}</p></div>
+      <div className="theme-card border rounded-xl p-5"><p className="text-sm theme-muted">Posts needing review</p><p className="text-2xl font-bold">{actionableQueue.length}</p></div>
+      <div className="theme-card border rounded-xl p-5"><p className="text-sm theme-muted">Open reports</p><p className="text-2xl font-bold">{openReports.length}</p></div>
+      <div className="theme-card border rounded-xl p-5"><p className="text-sm theme-muted">Total queue items</p><p className="text-2xl font-bold">{queue.length}</p></div>
     </div>
 
-    <h2 className="font-semibold">Post actions</h2>
-    {visibleQueue.map((item) => {
+    <h2 id="posts" className="text-xl font-semibold">Post actions</h2>
+    {!visibleQueue.length&&<p className="theme-muted">No posts in this view.</p>}{visibleQueue.map((item) => {
       const owner = profileMap[item.user_id]
-      return <div key={item.id} className="theme-card border rounded p-3">
+      return <div key={item.id} className="theme-card border rounded-xl p-5">
         <p className="font-semibold">{item.title || 'Untitled post'}</p>
         <p className="text-sm theme-muted">Current status: {item.status || 'published'}</p>
         <p className="text-sm">Posted by: @{owner?.username || item.username || 'unknown'} · {owner?.email || 'email unavailable'}</p>
         <div className="flex gap-2 mt-2 flex-wrap">
-          <button className="px-3 py-1 border rounded" onClick={() => updateContentModeration(item.id, { status: 'published', reviewed_at: new Date().toISOString() }).then(load)}>Keep post live</button>
-          <button className="px-3 py-1 border rounded" onClick={() => updateContentModeration(item.id, { status: 'removed', reviewed_at: new Date().toISOString() }).then(load)}>Remove from feed</button>
-          <button className="px-3 py-1 border rounded" onClick={() => updateContentModeration(item.id, { status: 'rejected', reviewed_at: new Date().toISOString() }).then(load)}>Reject post</button>
+          <button className="px-3 py-2 text-sm border rounded-lg hover:bg-white/10" onClick={() => updateContentModeration(item.id, { status: 'published', reviewed_at: new Date().toISOString() }).then(load)}>Keep post live</button>
+          <button className="px-3 py-2 text-sm border rounded-lg hover:bg-white/10" onClick={() => updateContentModeration(item.id, { status: 'removed', reviewed_at: new Date().toISOString() }).then(load)}>Remove from feed</button>
+          <button className="px-3 py-2 text-sm border rounded-lg hover:bg-white/10" onClick={() => updateContentModeration(item.id, { status: 'rejected', reviewed_at: new Date().toISOString() }).then(load)}>Reject post</button>
         </div>
       </div>
     })}
 
-    <h2 className="font-semibold">User reports</h2>
-    {reports.map((r) => {
+    <h2 id="reports" className="text-xl font-semibold">User reports</h2>
+    {!reports.length&&<p className="theme-muted">No reports in this view.</p>}{reports.map((r) => {
       const reporter = profileMap[r.reporter_id]
       const target = profileMap[r.target_user_id]
-      return <div key={r.id} className="theme-card border rounded p-3">
+      return <div key={r.id} className="theme-card border rounded-xl p-5">
         <p className="font-semibold">{r.target_type} report · {r.reason}</p>
         <p className="text-sm">Reporter: {r.reporter_email || reporter?.email || 'email unavailable'}</p>
         <p className="text-sm">Target user: {r.target_user_email || target?.email || 'email unavailable'}</p>
         <p className="text-sm theme-muted">{r.details || 'No details provided.'}</p>
         <div className="flex gap-2 mt-2 flex-wrap">
-          <button className="px-3 py-1 border rounded" onClick={() => updateReportStatus(r.id, 'dismissed').then(load)}>No violation (dismiss)</button>
-          <button className="px-3 py-1 border rounded" onClick={() => addUserStrike({ user_id: r.target_user_id, notes: 'Report strike from moderation workspace' }).then(() => updateReportStatus(r.id, 'resolved')).then(load)}>Warn user + resolve</button>
+          <button className="px-3 py-2 text-sm border rounded-lg hover:bg-white/10" onClick={() => updateReportStatus(r.id, 'dismissed').then(load)}>No violation (dismiss)</button>
+          <button className="px-3 py-2 text-sm border rounded-lg hover:bg-white/10" onClick={() => addUserStrike({ user_id: r.target_user_id, notes: 'Report strike from moderation workspace' }).then(() => updateReportStatus(r.id, 'resolved')).then(load)}>Warn user + resolve</button>
         </div>
       </div>
     })}

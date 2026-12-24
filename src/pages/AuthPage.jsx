@@ -1,3 +1,4 @@
+import BrandLogo from '../components/BrandLogo'
 import { useState } from 'react'
 import { Link, Navigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -45,29 +46,33 @@ export default function AuthPage() {
   }
 
   return (
-    <div className="auth-layout mx-auto flex min-h-screen max-w-md items-center px-4 py-8">
-      <div className="w-full rounded-3xl border border-[var(--app-border)] bg-white p-7 shadow-xl shadow-green-950/5">
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.2em] text-[var(--brand-primary)]">MPlace ID</p>
-        <h1 className="mb-2 text-2xl font-bold text-[var(--app-text)]">{mode === 'login' ? 'Welcome to MPlace Videos' : 'Create your MPlace ID'}</h1>
-        <p className="mb-4 text-sm text-[var(--app-muted)]">One account for MPlace Videos and the wider MPlace family.</p>
+    <div className="auth-layout">
+      <div className="auth-box">
+        <BrandLogo/>
+        <h1 className="mb-2 text-2xl font-bold text-[var(--app-text)]">{mode === 'login' ? 'Sign in to MPlace' : 'Create your MPlace ID'}</h1>
+        <p className="mb-4 text-sm text-[var(--app-muted)]">Use your MPlace ID to continue.</p>
         {!hasSupabaseConfig && <p className="mb-3 rounded-md bg-amber-50 p-2 text-xs text-amber-900">Missing Supabase env vars. Video data syncing is disabled until configured.</p>}
-        {location.state?.from && <p className="mb-3 rounded-md bg-[rgba(82,97,58,0.18)] p-2 text-xs text-[var(--brand-cream)]">You can browse without logging in. Sign in is required for: {location.state.from}.</p>}
+        {location.state?.from && <p className="mb-3 rounded-md bg-white/5 p-2 text-xs text-[var(--brand-cream)]">You can browse without logging in. Sign in is required for: {location.state.from}.</p>}
         <div className="mb-4 flex gap-2">
           {['login', 'signup'].map((item) => (
-            <button key={item} type="button" onClick={() => { setMode(item); setError(''); setStatus('') }} className={`flex-1 rounded-md px-3 py-2 ${mode === item ? 'bg-[#e7f3ec] text-[#185c3d]' : 'bg-[#f7f8fa]'}`}>
+            <button aria-pressed={mode===item} key={item} type="button" onClick={() => { setMode(item); setError(''); setStatus('') }} className={`flex-1 rounded-md px-3 py-2 ${mode === item ? 'bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]' : 'bg-[var(--app-bg)]'}`}>
               {item === 'login' ? 'Sign in' : 'Create account'}
             </button>
           ))}
         </div>
-        <button type="button" onClick={handleGoogleSignIn} className="mb-3 w-full rounded-md border border-[var(--app-border)] bg-[#f7f8fa] px-3 py-2 font-semibold text-[var(--app-text)] hover:bg-[#e7f3ec]">Continue with Google</button>
+        <button type="button" onClick={handleGoogleSignIn} className="mb-3 w-full rounded-md border border-[var(--app-border)] bg-[var(--app-bg)] px-3 py-2 font-semibold text-[var(--app-text)] hover:bg-[var(--brand-primary-soft)]">Continue with Google</button>
         <div className="mb-3 flex items-center gap-3 text-xs text-slate-500"><span className="h-px flex-1 bg-[var(--app-border)]" /><span>or</span><span className="h-px flex-1 bg-[var(--app-border)]" /></div>
         <form className="space-y-3" onSubmit={handleSubmit}>
-          <input aria-label="Email" autoComplete="email" className="w-full rounded-md border border-[var(--app-border)] bg-white p-3 text-[var(--app-text)]" name="email" type="email" placeholder="Email" required />
-          <input aria-label="Password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-md border border-[var(--app-border)] bg-white p-3 text-[var(--app-text)]" name="password" type="password" placeholder="Password" minLength={6} required />
-          {error && <p className="text-sm text-red-700">{error}</p>}
-          {status && <p className="text-sm text-emerald-700">{status}</p>}
+          <label className="block text-sm">Email<input aria-label="Email" autoComplete="email" className="w-full rounded-md border border-[var(--app-border)] bg-[var(--app-panel)] p-3 text-[var(--app-text)]" name="email" type="email" placeholder="you@example.com" required /></label>
+          <label className="block text-sm">Password<input aria-label="Password" autoComplete={mode === 'signup' ? 'new-password' : 'current-password'} className="w-full rounded-md border border-[var(--app-border)] bg-[var(--app-panel)] p-3 text-[var(--app-text)]" name="password" type="password" placeholder="Password" minLength={6} required /></label>
+          {error && <p className="text-sm text-red-300">{error}</p>}
+          {status && <p className="text-sm text-emerald-300">{status}</p>}
           <button className="w-full rounded-md brand-button px-3 py-3 font-semibold">{mode === 'login' ? 'Continue with MPlace ID' : 'Create MPlace ID'}</button>
         </form>
+        <div className="mt-5 flex flex-wrap justify-center gap-4 text-sm theme-muted">
+          <Link className="underline" to="/privacy" target="_blank" rel="noopener">Privacy Policy</Link>
+          <Link className="underline" to="/terms" target="_blank" rel="noopener">Terms of Service</Link>
+        </div>
         <Link to="/" className="mt-6 block text-center text-sm text-[var(--app-muted)]">← Back to browsing</Link>
       </div>
     </div>

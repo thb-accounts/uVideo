@@ -47,31 +47,31 @@ export default function UploadPage(){
   }catch(err){setStatus(err instanceof Error?err.message:'Your video could not be published.')}finally{setSubmitting(false);submitLockRef.current=false}
  }
 
- if(profileLoading)return <div className="mx-auto max-w-3xl p-8 text-sm text-[#5f6368]">Checking creator access…</div>
- if(verificationStatus!=='approved')return <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8"><h1 className="text-3xl font-bold tracking-tight text-[#202124]">Creator access required</h1><p className="mt-3 max-w-xl text-sm leading-6 text-[#5f6368]">Creators must be at least 15, or use an account managed by a parent. Contact the MPlace Videos creator team to continue.</p><Link className="mt-6 inline-flex rounded-full bg-[#1f6f4a] px-5 py-2.5 text-sm font-medium text-white" to="/verification">Get in touch</Link></div>
+ if(profileLoading)return <div className="mx-auto max-w-3xl p-8 text-sm text-[var(--app-muted)]">Checking creator access…</div>
+ if(verificationStatus!=='approved')return <div className="mx-auto max-w-3xl px-5 py-12 sm:px-8"><h1 className="text-3xl font-bold tracking-tight text-[var(--app-text)]">Creator access required</h1><p className="mt-3 max-w-xl text-sm leading-6 text-[var(--app-muted)]">Creators must be at least 15, or use an account managed by a parent. Contact the MPlace Videos creator team to continue.</p><Link className="mt-6 inline-flex rounded-full bg-[#b9382e] px-5 py-2.5 text-sm font-medium text-white" to="/verification">Get in touch</Link></div>
 
- const field='theme-input min-h-12 rounded-lg border px-3.5 py-2.5 text-sm'
- return <div className="creator-layout mx-auto max-w-4xl px-5 py-10 sm:px-8">
-  <div className="mb-8"><h1 className="text-3xl font-bold tracking-tight text-[#202124]">Create a video</h1><p className="mt-1 text-sm text-[#5f6368]">Upload and publish to MPlace Videos as @{username}.</p></div>
-  <form ref={formRef} onSubmit={handleSubmit} className="overflow-hidden rounded-3xl border border-[var(--app-border)] bg-white">
-   <section className="border-b border-[var(--app-border)] p-6 sm:p-8">
-    <div className="mb-6 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-full bg-[#e7f3ec] text-[#185c3d]"><UploadIcon/></div><div><h2 className="font-medium text-[#202124]">Video details</h2><p className="text-sm text-[#5f6368]">Add the information viewers will see.</p></div></div>
+ const field='theme-input min-w-0 w-full min-h-12 rounded-lg border px-3.5 py-2.5 text-sm'
+ return <div className="creator-layout mx-auto max-w-6xl px-5 py-10 sm:px-8">
+  <div className="mb-8"><h1 className="text-3xl font-bold tracking-tight text-[var(--app-text)]">Upload video</h1><p className="mt-1 text-sm text-[var(--app-muted)]">Upload and publish to MPlace Videos as @{username}.</p></div>
+  <form ref={formRef} onSubmit={handleSubmit} className="grid xl:grid-cols-2 overflow-hidden rounded-xl border border-[var(--app-border)] bg-[var(--app-panel)]">
+   <section className="border-b xl:border-b-0 xl:border-r border-[var(--app-border)] p-6 sm:p-8">
+    <div className="mb-6 flex items-center gap-3"><div className="grid h-10 w-10 place-items-center rounded-full bg-[var(--brand-primary-soft)] text-[var(--brand-primary)]"><UploadIcon/></div><div><h2 className="font-medium text-[var(--app-text)]">Video details</h2><p className="text-sm text-[var(--app-muted)]">Add the information viewers will see.</p></div></div>
     <div className="grid gap-5">
-     <label className="grid gap-2 text-sm font-medium text-[#3c4043]">Title<input className={field} name="title" placeholder="Add a title" required/></label>
-     <label className="grid gap-2 text-sm font-medium text-[#3c4043]">Description<textarea className={field+' min-h-28 resize-y'} name="description" placeholder="Tell viewers about your video" required/></label>
-     <div className="grid gap-5 sm:grid-cols-3">
-      <label className="grid gap-2 text-sm font-medium text-[#3c4043]">Format<select className={field} name="content_type" defaultValue="video"><option value="video">Regular video</option><option value="short">Blink</option></select></label>
-      <label className="grid gap-2 text-sm font-medium text-[#3c4043]">Category<select className={field} name="category" defaultValue="General"><option>General</option><option>Tutorial</option><option>Coding</option><option>Shorts</option></select></label>
-      <label className="grid gap-2 text-sm font-medium text-[#3c4043]">Points<input className={field} name="points" type="number" min="5" defaultValue="20"/></label>
+     <label className="grid gap-2 text-sm font-medium text-[var(--app-text)]">Title<input className={field} name="title" placeholder="Add a title" required/></label>
+     <label className="grid gap-2 text-sm font-medium text-[var(--app-text)]">Description<textarea className={field+' min-h-28 resize-y'} name="description" placeholder="Tell viewers about your video" required/></label>
+     <div className="grid gap-3 sm:grid-cols-3">
+      <label className="grid gap-2 text-sm font-medium text-[var(--app-text)]">Format<select className={field} name="content_type" defaultValue="video"><option value="video">Regular video</option><option value="short">Blink</option></select></label>
+      <label className="grid gap-2 text-sm font-medium text-[var(--app-text)]">Category<select className={field} name="category" defaultValue="General"><option>General</option><option>Tutorial</option><option>Coding</option><option>Shorts</option></select></label>
+      <label className="grid gap-2 text-sm font-medium text-[var(--app-text)]">Points<input className={field} name="points" type="number" min="5" defaultValue="20"/></label>
      </div>
     </div>
    </section>
    <section className="p-6 sm:p-8">
-    <h2 className="font-medium text-[#202124]">Media</h2><p className="mt-1 text-sm text-[#5f6368]">Choose a local file. Advanced URL fields are optional.</p>
-    <label className="mt-5 flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[#bdc1c6] bg-[#f8f9fa] p-5 text-center hover:bg-[#f1f3f4]"><UploadIcon/><span className="mt-2 text-sm font-medium text-[#1f6f4a]">{selectedFileName||'Choose video file'}</span><input accept="video/*" className="sr-only" name="video_file" type="file" onChange={e=>setSelectedFileName(e.target.files?.[0]?.name||'')}/></label>
-    <details className="mt-5 border-t border-[var(--app-border)] pt-5"><summary className="cursor-pointer text-sm font-medium text-[#1f6f4a]">Advanced options</summary><div className="mt-5 grid gap-5 sm:grid-cols-2"><label className="grid gap-2 text-sm font-medium">Thumbnail URL<input className={field} name="thumbnail_url" type="url"/></label><label className="grid gap-2 text-sm font-medium">Direct video URL<input className={field} name="media_url" type="url"/></label><label className="grid gap-2 text-sm font-medium sm:col-span-2">Caption URL (.vtt)<input className={field} name="caption_url" type="url"/></label></div></details>
+    <h2 className="font-medium text-[var(--app-text)]">Media</h2><p className="mt-1 text-sm text-[var(--app-muted)]">Choose a local file. Advanced URL fields are optional.</p>
+    <label className="mt-5 flex min-h-48 cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-[var(--app-border)] bg-[var(--app-bg)] p-5 text-center hover:bg-[var(--app-hover)]"><UploadIcon/><span className="mt-2 text-sm font-medium text-[var(--brand-primary)]">{selectedFileName||'Choose video file'}</span><input accept="video/*" className="sr-only" name="video_file" type="file" onChange={e=>setSelectedFileName(e.target.files?.[0]?.name||'')}/></label>
+    <details className="mt-5 border-t border-[var(--app-border)] pt-5"><summary className="cursor-pointer text-sm font-medium text-[var(--brand-primary)]">Advanced options</summary><div className="mt-5 grid gap-5 sm:grid-cols-2"><label className="grid gap-2 text-sm font-medium">Thumbnail URL<input className={field} name="thumbnail_url" type="url"/></label><label className="grid gap-2 text-sm font-medium">Direct video URL<input className={field} name="media_url" type="url"/></label><label className="grid gap-2 text-sm font-medium sm:col-span-2">Caption URL (.vtt)<input className={field} name="caption_url" type="url"/></label></div></details>
    </section>
-   <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--app-border)] bg-[#f8f9fa] px-6 py-4 sm:px-8">{status?<p className="text-sm text-[#5f6368]" role="status">{status}</p>:<span/>}<div className="ml-auto flex gap-2">{submitting&&<button type="button" onClick={()=>uploadAbortRef.current?.abort()} className="rounded-full px-4 py-2 text-sm font-medium text-[#1f6f4a] hover:bg-[#e7f3ec]">Cancel</button>}<button disabled={submitting} className="rounded-full bg-[#1f6f4a] px-5 py-2.5 text-sm font-medium text-white hover:bg-[#185c3d] disabled:opacity-60">{submitting?'Publishing…':'Publish'}</button></div></footer>
+   <footer className="col-span-full flex flex-wrap items-center justify-between gap-3 border-t border-[var(--app-border)] bg-[var(--app-bg)] px-6 py-4 sm:px-8">{status?<p className="text-sm text-[var(--app-muted)]" role="status">{status}</p>:<span/>}<div className="ml-auto flex gap-2">{submitting&&<button type="button" onClick={()=>uploadAbortRef.current?.abort()} className="rounded-full px-4 py-2 text-sm font-medium text-[var(--brand-primary)] hover:bg-[var(--brand-primary-soft)]">Cancel</button>}<button disabled={submitting} className="rounded-full bg-[#b9382e] px-5 py-2.5 text-sm font-medium text-white hover:bg-[var(--brand-primary)] disabled:opacity-60">{submitting?'Publishing…':'Publish'}</button></div></footer>
   </form>
  </div>
 }

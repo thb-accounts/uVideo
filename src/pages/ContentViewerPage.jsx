@@ -36,8 +36,8 @@ function MiniExperience() {
       <p>Tap as many times as possible in 10 seconds.</p>
       <p className="text-sm text-slate-300">Time left: {timeLeft}s • Score: {score}</p>
       <div className="flex gap-2">
-        <button className="rounded-md bg-neon-violet/60 px-3 py-2" onClick={start}>Start</button>
-        <button className="rounded-md bg-neon-cyan px-3 py-2 text-slate-950" disabled={!running} onClick={() => setScore((s) => s + 1)}>
+        <button className="rounded-md brand-button px-3 py-2" onClick={start}>Start</button>
+        <button className="rounded-md brand-button px-3 py-2 text-slate-950" disabled={!running} onClick={() => setScore((s) => s + 1)}>
           Tap +1
         </button>
       </div>
@@ -48,16 +48,20 @@ function MiniExperience() {
 export default function ContentViewerPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const [content, setContent] = useState(null)
+  const [content, setContent] = useState(undefined)
   const [status, setStatus] = useState('')
 
   useEffect(() => {
+    let current=true
+    setContent(undefined)
     async function load() {
       const data = await fetchContentById(id)
-      setContent(data)
+      if(!current)return
+      setContent(data||null)
       if (data && user?.id) await markContentViewed(user.id, data.id)
     }
-    load()
+    load().catch(()=>{if(current)setContent(value=>value||null)})
+    return ()=>{current=false}
   }, [id, user?.id])
 
   async function handleComplete() {
@@ -66,12 +70,13 @@ export default function ContentViewerPage() {
   setStatus(`Completed! +${content.points ?? 10} points`)
   }
 
-  if (!content) return <p className="p-4">Loading content...</p>
+  if(content===undefined)return <p role="status" className="p-8 theme-muted">Loading content…</p>
+  if(!content)return <div className="empty"><h1>Content unavailable</h1><Link to="/">Browse videos</Link></div>
   const mediaUrl = content.media_url
 
   return (
-    <div className="p-4 space-y-4">
-      <div className="rounded-2xl border border-white/10 bg-white/5 p-4">
+    <div className="mx-auto max-w-5xl px-5 py-8 space-y-5">
+      <div className="space-y-2">
         <p className="text-xs uppercase text-slate-400">{content.type}</p>
         <h1 className="text-2xl font-bold">{content.title}</h1>
         <p className="mt-1 text-slate-300">{content.description}</p>
@@ -89,7 +94,7 @@ export default function ContentViewerPage() {
           <iframe
             title={content.title}
             src={mediaUrl}
-            className="h-[220px] w-full md:h-[420px]"
+            className="aspect-video w-full"
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
             allowFullScreen
           />
@@ -97,14 +102,14 @@ export default function ContentViewerPage() {
       ) : (
         <div className="overflow-hidden rounded-xl border border-white/10 bg-black">
           {isBunnyStreamContent(content) ? (
-          <iframe src={bunnyEmbedUrl(content)} className="h-[220px] w-full md:h-[420px]" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen title={content.title || 'Bunny Stream video'} />
+          <iframe src={bunnyEmbedUrl(content)} className="aspect-video w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen title={content.title || 'Bunny Stream video'} />
         ) : (
-          <video src={mediaUrl} className="h-[220px] w-full object-cover md:h-[420px]" controls autoPlay loop />
+          <video src={mediaUrl} className="aspect-video w-full object-contain" controls autoPlay loop />
         )}
         </div>
       )}
 
-      <button className="rounded-md bg-emerald-400 px-4 py-2 font-semibold text-slate-900 disabled:opacity-60" onClick={handleComplete} disabled={!user}>
+      <button className="rounded-md brand-button px-4 py-2 font-semibold text-slate-900 disabled:opacity-60" onClick={handleComplete} disabled={!user}>
         Mark as complete
       </button>
       {!user && <p className="text-sm text-slate-400">Login to track completion points.</p>}

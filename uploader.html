@@ -3,17 +3,17 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MVideo · Upload</title>
-<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<title>MPlace Videos · Upload</title>
+<link rel="icon" href="/favicon.svg">
 <style>
   :root {
-    --bg: #080b10;
-    --surface: #0e1318;
-    --border: #1c2530;
-    --accent: #00e5ff;
-    --accent2: #7b61ff;
+    --bg: #101012;
+    --surface: #1b1b1f;
+    --border: #343439;
+    --accent: #ff6657;
+    --accent2: #ff7766;
     --text: #e8f0f7;
-    --muted: #4a6070;
+    --muted: #aaaab4;
     --success: #00ffb0;
     --error: #ff4d6d;
   }
@@ -21,7 +21,7 @@
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
   body {
-    font-family: 'DM Mono', monospace;
+    font-family: system-ui,sans-serif;
     background: var(--bg);
     color: var(--text);
     min-height: 100vh;
@@ -31,37 +31,6 @@
     justify-content: center;
     padding: 2rem 1rem;
     overflow-x: hidden;
-  }
-
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(0,229,255,0.03) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(0,229,255,0.03) 1px, transparent 1px);
-    background-size: 40px 40px;
-    animation: gridDrift 20s linear infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  body::after {
-    content: '';
-    position: fixed;
-    top: -50%;
-    left: -50%;
-    width: 200%;
-    height: 200%;
-    background: radial-gradient(ellipse at 60% 40%, rgba(123,97,255,0.07) 0%, transparent 60%),
-                radial-gradient(ellipse at 30% 70%, rgba(0,229,255,0.05) 0%, transparent 50%);
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  @keyframes gridDrift {
-    0% { transform: translate(0, 0); }
-    100% { transform: translate(40px, 40px); }
   }
 
   .wrapper {
@@ -83,11 +52,11 @@
   }
 
   .logo {
-    font-family: 'Syne', sans-serif;
+    font-family: system-ui,sans-serif;
     font-weight: 800;
     font-size: 1.1rem;
-    letter-spacing: 0.25em;
-    text-transform: uppercase;
+    letter-spacing: -.04em;
+    text-transform: none;
     color: var(--accent);
     margin-bottom: 0.5rem;
     display: flex;
@@ -110,7 +79,7 @@
   }
 
   .header h1 {
-    font-family: 'Syne', sans-serif;
+    font-family: system-ui,sans-serif;
     font-size: clamp(1.8rem, 5vw, 2.4rem);
     font-weight: 800;
     line-height: 1.1;
@@ -161,11 +130,11 @@
     margin-bottom: 1rem;
     transition: transform 0.25s ease;
     display: block;
-    filter: drop-shadow(0 0 12px rgba(0,229,255,0.3));
+    filter: drop-shadow(0 0 12px rgba(255,102,87,0.3));
   }
 
   .drop-zone h2 {
-    font-family: 'Syne', sans-serif;
+    font-family: system-ui,sans-serif;
     font-size: 1.1rem;
     font-weight: 700;
     margin-bottom: 0.4rem;
@@ -182,7 +151,7 @@
     padding: 0.35rem 0.9rem;
     font-size: 0.72rem;
     letter-spacing: 0.08em;
-    text-transform: uppercase;
+    text-transform: none;
   }
 
   .file-preview {
@@ -282,12 +251,12 @@
     background: linear-gradient(135deg, var(--accent2), var(--accent));
     border: none;
     border-radius: 12px;
-    color: #080b10;
-    font-family: 'Syne', sans-serif;
+    color: #101012;
+    font-family: system-ui,sans-serif;
     font-weight: 800;
     font-size: 0.95rem;
     letter-spacing: 0.1em;
-    text-transform: uppercase;
+    text-transform: none;
     cursor: pointer;
     transition: opacity 0.2s, transform 0.15s;
     animation: fadeUp 0.6s ease 0.3s both;
@@ -312,7 +281,7 @@
     font-size: 0.7rem;
     color: var(--success);
     letter-spacing: 0.15em;
-    text-transform: uppercase;
+    text-transform: none;
     margin-bottom: 0.6rem;
     display: flex;
     align-items: center;
@@ -327,7 +296,7 @@
     width: 18px; height: 18px;
     border-radius: 50%;
     background: var(--success);
-    color: #080b10;
+    color: #101012;
     font-size: 0.65rem;
     font-weight: 700;
   }
@@ -340,7 +309,7 @@
     border: 1px solid var(--border);
     border-radius: 8px;
     padding: 0.65rem 0.9rem;
-    font-family: 'DM Mono', monospace;
+    font-family: system-ui,sans-serif;
     font-size: 0.72rem;
     color: var(--text);
     white-space: nowrap;
@@ -355,7 +324,7 @@
     border-radius: 8px;
     padding: 0 0.9rem;
     color: var(--muted);
-    font-family: 'DM Mono', monospace;
+    font-family: system-ui,sans-serif;
     font-size: 0.72rem;
     cursor: pointer;
     transition: all 0.2s;
@@ -395,21 +364,21 @@
 
 <div class="wrapper">
   <div class="header">
-    <div class="logo"><span class="logo-dot"></span>MVideo<span class="logo-dot"></span></div>
+    <div class="logo"><img width="32" alt="" src="/favicon.svg">MPlace Videos</div>
     <h1>Video Uploader</h1>
-    <p>Upload an MP4 · Get a direct link · Done.</p>
+    <p>Upload a file to get a direct video link.</p>
   </div>
 
   <div class="drop-zone" id="dropZone">
     <input type="file" id="fileInput" accept="video/mp4,video/webm,video/mov,video/*" />
-    <span class="drop-icon">🎬</span>
+    <span class="drop-icon"><svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 17V3m-6 6 6-6 6 6M3 15v6h18v-6"/></svg></span>
     <h2>Drop your video here</h2>
     <p>MP4, WebM, MOV supported</p>
     <span class="browse-hint">Browse files</span>
   </div>
 
   <div class="file-preview" id="filePreview">
-    <div class="file-thumb">🎞</div>
+    <div class="file-thumb"><img width="30" src="/favicon.svg" alt=""></div>
     <div class="file-info">
       <div class="file-name" id="fileName">—</div>
       <div class="file-size" id="fileSize">—</div>
