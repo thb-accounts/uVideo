@@ -1,3 +1,4 @@
+import {Play} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { apiRequest } from '../lib/apiClient'
 
@@ -26,7 +27,7 @@ export default function PrerollPlayer({ children }) {
   function track(event) { if (ad) apiRequest(`/ads/${ad.id}/events`, { method: 'POST', body: { event } }).catch(() => {}) }
   if (phase === 'content') return children
   if (phase === 'loading') return <div className="grid h-full place-items-center text-white">Loading video…</div>
-  if (phase === 'ready') return <button className="grid h-full w-full place-items-center text-lg font-bold text-white" onClick={() => setPhase('ad')}>▶ Play video</button>
+  if (phase === 'ready') return <button className="grid h-full w-full place-items-center text-lg font-bold text-white" onClick={() => setPhase('ad')}><span className="brand-button flex items-center gap-2 rounded-lg px-5 py-3"><Play/> Play video</span></button>
   return <div className="relative h-full w-full bg-black"><video src={ad.media_url} className="h-full w-full object-contain" autoPlay playsInline onPlaying={() => { setPlaying(true); if (!counted.current) { counted.current = true; track('play') } }} onTimeUpdate={e => setElapsed(e.currentTarget.currentTime)} onEnded={() => setPhase('content')} onError={() => setPhase('content')} />
     <button className="absolute inset-0 h-full w-full" aria-label="Play ad" onClick={e => e.currentTarget.previousElementSibling?.play().catch(() => setPhase('content'))} />
     <span className="absolute left-3 top-3 rounded bg-black/75 px-2 py-1 text-sm text-white">Ad · {ad.title}</span>

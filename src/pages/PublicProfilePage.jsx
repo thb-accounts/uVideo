@@ -52,7 +52,7 @@ export default function PublicProfilePage() {
   }, [routeUsername, profileId])
 
   if (data.loading) return <div className="p-8">Loading channel…</div>
-  if (data.error) return <div className="p-8"><h1 className="text-xl font-semibold">Channel unavailable</h1><p className="mt-2">{data.error}</p></div>
+  if (data.error) return <div role="alert" className="empty"><h1 className="text-xl font-semibold">Channel unavailable</h1><p className="theme-muted">{data.error==="Failed to fetch"?"Could not connect to the channel service.":data.error}</p><Link to="/">Browse videos</Link></div>
 
   const profile = data.profile || {}
   const name = profile.display_name || profile.username || 'Creator'
@@ -75,8 +75,8 @@ export default function PublicProfilePage() {
           </div>
         </div>
         <div className="mt-6 flex gap-8 border-t pt-4 text-sm">
-          <span><strong>{data.videos.length}</strong> posts</span>
-          <span><strong>{totalLikes}</strong> likes</span>
+          <span><strong>{data.videos.length}</strong> {data.videos.length===1?"post":"posts"}</span>
+          <span><strong>{totalLikes}</strong> {totalLikes===1?"like":"likes"}</span>
         </div>
       </section>
 

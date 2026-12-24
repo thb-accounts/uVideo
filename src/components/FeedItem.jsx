@@ -219,9 +219,9 @@ function FeedPlayer({ item, isActive, isPaused }) {
 
   return (
     <div className="flex h-full w-full flex-col items-center justify-center relative bg-black text-white px-12 text-center">
-      <div className="text-5xl mb-4"><div className="absolute inset-0 opacity-40"><Artwork item={item}/></div></div>
+      <div className="absolute inset-0 opacity-40"><Artwork item={item}/></div>
       <p className="relative text-xl font-bold">{item.title}</p>
-      <p className="relative mt-2 text-white/80 text-sm">{item.description}</p>
+      <p className="relative mt-2 text-white/80 text-sm">No video source available</p>
     </div>
   )
 }
@@ -304,10 +304,13 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
 
   return (
     <>
-      <div className="relative h-full w-full overflow-hidden bg-black">
+      <div data-immersive={immersive} className="relative h-full w-full overflow-hidden bg-black">
         {/* Media */}
         <div
           className="absolute inset-0 flex cursor-pointer items-center justify-center"
+          tabIndex={isActive?0:-1}
+          aria-label="Toggle playback"
+          onKeyDown={event=>{if(event.target===event.currentTarget && !forcePaused && [' ','Enter'].includes(event.key)){event.preventDefault();setIsPaused(v=>!v)}}}
           onClick={() => { if (!forcePaused) setIsPaused(!isPaused) }}
         >
           <div
@@ -333,7 +336,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
 
         {/* Bottom-left: creator info + caption */}
-        <div className={`pointer-events-none absolute bottom-0 left-0 right-20 z-30 p-4 text-white ${immersive ? 'pb-8' : 'pb-8'}`}>
+        <div className={`pointer-events-none absolute bottom-0 left-0 right-24 z-30 p-4 text-white pb-8`}>
           <div className="pointer-events-auto">
             {item?.username && (
               <Link
@@ -377,7 +380,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
         </div>
 
         {/* Right action rail */}
-        <div className={`absolute right-3 z-30 flex flex-col items-center gap-4 pb-2 lg:right-2 lg:gap-5 ${immersive ? 'bottom-8' : 'bottom-8'}`}>
+        <div className={`absolute right-3 z-30 flex flex-col items-center gap-4 pb-2 lg:right-2 lg:gap-5 bottom-8`}>
           {/* Creator avatar */}
           <div className="relative">
             <Link to={item?.username ? `/u/${item.username}` : '#'}>

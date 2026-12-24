@@ -40,7 +40,8 @@ export default function AdsAdminPage() {
       <label><input name="enabled" type="checkbox" /> Enable immediately</label>
       <button disabled={busy} className="rounded-lg bg-[#b9382e] px-4 py-2 font-bold text-white">{busy ? 'Saving…' : 'Add ad'}</button>
     </form>
-    <h2 className="text-lg font-bold">Campaigns</h2>{ads.length === 0 && <p className="theme-muted">No ads yet.</p>}
+    <section className="min-w-0 space-y-4"><h2 className="text-lg font-bold">Campaigns</h2>{ads.length === 0 && <p className="theme-muted">No ads yet.</p>}
     {ads.map(ad => <div key={ad.id} className="theme-card rounded-xl border p-4"><div className="flex items-center justify-between gap-3"><div><strong>{ad.title}</strong><p className="text-sm theme-muted">{ad.enabled ? 'Enabled' : 'Paused'} · {ad.skippable ? `Skip after ${ad.skip_after}s` : 'Not skippable'}</p></div><button onClick={() => toggle(ad)} className="rounded-lg border px-3 py-2">{ad.enabled ? 'Pause' : 'Enable'}</button></div><p className="mt-3 text-sm">Plays: {ad.counts.play} · Skips: {ad.counts.skip} · Clicks: {ad.counts.click}</p></div>)}
+    </section>
   </div>
 }

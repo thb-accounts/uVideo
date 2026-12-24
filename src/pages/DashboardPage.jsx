@@ -177,7 +177,7 @@ export default function DashboardPage({ mobileOnly = false }) {
         className={`${mobileOnly ? 'h-dvh lg:hidden' : 'blinks-height'} overflow-y-scroll snap-y snap-mandatory bg-[#101012]`}
         style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
       >
-        
+
         {feed.map((item, index) => (
           <div
             key={item.id}

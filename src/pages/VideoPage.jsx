@@ -1,5 +1,5 @@
 import Poster from '../components/Poster'
-import {Heart,Share2} from 'lucide-react'
+import {Heart,Share2,VideoOff} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -29,7 +29,7 @@ function Player({ item }) {
   if (isYoutube) return <iframe title={item.title} src={`${embedUrl(item.media_url)}?rel=0`} className="h-full w-full" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen />
   if (isBunnyStreamContent(item)) return <iframe src={bunnyEmbedUrl(item)} className="h-full w-full" allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture" allowFullScreen title={item.title || 'Video'} />
   if (item.media_url) return <video src={item.media_url} className="h-full w-full object-contain" controls playsInline preload="metadata" controlsList="nodownload" onContextMenu={(event) => event.preventDefault()} />
-  return <div className="grid h-full place-items-center bg-[var(--app-panel)] text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[var(--app-panel)] text-2xl text-[var(--brand-primary)] shadow-sm">▶</div><p className="mt-4 font-bold text-[var(--app-text)]">Preview unavailable</p></div></div>
+  return <div className="grid h-full place-items-center bg-[var(--app-panel)] text-center"><div><div className="mx-auto grid h-16 w-16 place-items-center rounded-xl bg-[var(--app-panel)] text-2xl text-[var(--brand-primary)] shadow-sm"><VideoOff size={30}/></div><p className="mt-4 font-bold text-[var(--app-text)]">Preview unavailable</p></div></div>
 }
 
 function Recommendation({ item, avatarUrl='' }) {
@@ -119,7 +119,7 @@ export default function VideoPage() {
         <div className="theme-card mt-5 rounded-xl p-5 leading-7"><p className="text-sm font-bold">{[item.category || 'Video', relativeDate(item.created_at)].filter(Boolean).join(' · ')}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--app-muted)]">{item.description || 'A video shared on MPlace Videos.'}</p></div>
       </section>
       <aside className="space-y-4"><h2 className="text-lg font-extrabold tracking-[-0.02em]">{useSaved ? 'Also on this device' : 'Up next'}</h2>{recommendations.map((video) => <Recommendation key={video.id} item={video} avatarUrl={catalogAvatars[video.user_id] || video.avatar_url || ''} />)}{recommendations.length === 0 && <p className="text-sm text-[var(--app-muted)]">More videos are on the way.</p>}</aside>
-      {showDeleteModal && <div className="fixed inset-0 z-[70] grid place-items-center bg-[var(--app-text)]/45 p-4" onClick={() => setShowDeleteModal(false)}><div className="w-full max-w-sm rounded-xl bg-[var(--app-panel)] p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold">Delete this video?</h2><p className="mt-2 text-sm text-[var(--app-muted)]">This action cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowDeleteModal(false)} className="rounded-xl px-4 py-2 text-sm font-bold">Cancel</button><button onClick={handleDelete} disabled={deleting} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">{deleting ? 'Deleting…' : 'Delete'}</button></div></div></div>}
+      {showDeleteModal && <div className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4" onClick={() => setShowDeleteModal(false)}><div className="w-full max-w-sm rounded-xl bg-[var(--app-panel)] p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold">Delete this video?</h2><p className="mt-2 text-sm text-[var(--app-muted)]">This action cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowDeleteModal(false)} className="rounded-xl px-4 py-2 text-sm font-bold">Cancel</button><button onClick={handleDelete} disabled={deleting} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">{deleting ? 'Deleting…' : 'Delete'}</button></div></div></div>}
     </div>
   )
 }

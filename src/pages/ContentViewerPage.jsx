@@ -48,16 +48,20 @@ function MiniExperience() {
 export default function ContentViewerPage() {
   const { id } = useParams()
   const { user } = useAuth()
-  const [content, setContent] = useState(null)
+  const [content, setContent] = useState(undefined)
   const [status, setStatus] = useState('')
 
   useEffect(() => {
+    let current=true
+    setContent(undefined)
     async function load() {
       const data = await fetchContentById(id)
-      setContent(data)
+      if(!current)return
+      setContent(data||null)
       if (data && user?.id) await markContentViewed(user.id, data.id)
     }
-    load()
+    load().catch(()=>{if(current)setContent(value=>value||null)})
+    return ()=>{current=false}
   }, [id, user?.id])
 
   async function handleComplete() {
@@ -66,7 +70,8 @@ export default function ContentViewerPage() {
   setStatus(`Completed! +${content.points ?? 10} points`)
   }
 
-  if (!content) return <p className="p-4">Loading content...</p>
+  if(content===undefined)return <p role="status" className="p-8 theme-muted">Loading content…</p>
+  if(!content)return <div className="empty"><h1>Content unavailable</h1><Link to="/">Browse videos</Link></div>
   const mediaUrl = content.media_url
 
   return (
