@@ -22,6 +22,7 @@ export default function DashboardPage({ mobileOnly = false }) {
   const [loadError, setLoadError] = useState('')
   const [touchStart, setTouchStart] = useState(null)
   const itemRefs = useRef([])
+  const scrollRef = useRef(null)
   const containerRef = useRef(null)
   const tab = mobileOnly ? 'for-you' : new URLSearchParams(location.search).get('tab') || 'for-you'
   useEffect(() => {
@@ -94,7 +95,8 @@ export default function DashboardPage({ mobileOnly = false }) {
   const goTo = useCallback((index) => {
     if (!feed.length) return
     const next = Math.min(feed.length - 1, Math.max(0, index))
-    itemRefs.current[next]?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const target = itemRefs.current[next]
+    if (target && scrollRef.current) scrollRef.current.scrollTo({ top: target.offsetTop - scrollRef.current.offsetTop, behavior: 'smooth' })
     setActiveIndex(next)
   }, [feed.length])
 
@@ -201,7 +203,7 @@ export default function DashboardPage({ mobileOnly = false }) {
       </div>
       <div className="blink-viewer">
         <div className="blink-ambient" aria-hidden="true"/>
-        <div ref={containerRef} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+        <div ref={(node) => { containerRef.current = node; scrollRef.current = node }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
           className="blink-scroll" aria-label="Blinks video feed">
           {feed.map((item, index) => (
             <div key={item.id} ref={(node) => { itemRefs.current[index] = node }}
