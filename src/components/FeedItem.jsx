@@ -101,7 +101,7 @@ function FeedPlayer({ item, isActive, isPaused, isMuted }) {
 
   const youtubeDetails = getYouTubeEmbedDetails(mediaUrl)
 
-  if (item.offline_media) return <OfflineVideo src={mediaUrl} active={isActive && !isPaused} className="h-full w-full object-cover" />
+  if (item.offline_media) return <OfflineVideo src={mediaUrl} active={isActive && !isPaused} className="h-full w-full object-contain" />
 
   if (isBunnyStreamContent(item)) {
     const src = bunnyEmbedUrl(item, {
@@ -165,7 +165,7 @@ function FeedPlayer({ item, isActive, isPaused, isMuted }) {
           key={mediaUrl}
           ref={videoRef}
           src={mediaUrl}
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
           loop
           playsInline
           muted={isMuted}
@@ -284,18 +284,28 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
 
   return (
     <>
-      <div data-immersive={immersive} className="relative h-full w-full overflow-hidden bg-black">
-        {/* Media */}
+      <div data-immersive={immersive} className="relative flex h-full w-full flex-col overflow-hidden bg-black text-white">
+        {/* Keep the actual video separate from the controls. Match the player to
+            its available height, not the viewport, so embedded players don't
+            produce white pillarboxes on wider phones. */}
         <div
-          className="absolute inset-0 flex cursor-pointer items-center justify-center"
-          tabIndex={isActive?0:-1}
+          className="relative flex min-h-0 flex-1 cursor-pointer items-center justify-center overflow-hidden bg-black"
+          style={{ containerType: 'size' }}
+          tabIndex={isActive ? 0 : -1}
           aria-label="Toggle playback"
-          onKeyDown={event=>{if(event.target===event.currentTarget && !forcePaused && [' ','Enter'].includes(event.key)){event.preventDefault();setIsPaused(v=>!v)}}}
-          onClick={(event) => { if (!forcePaused && event.target === event.currentTarget) setIsPaused(!isPaused) }}
+          onKeyDown={(event) => {
+            if (event.target === event.currentTarget && !forcePaused && [' ', 'Enter'].includes(event.key)) {
+              event.preventDefault()
+              setIsPaused(value => !value)
+            }
+          }}
+          onClick={(event) => {
+            if (!forcePaused && event.target === event.currentTarget) setIsPaused(value => !value)
+          }}
         >
           <div
-            className="relative h-full w-full max-w-[56.25vh] overflow-hidden bg-black"
-            style={{ aspectRatio: '9 / 16' }}
+            className="relative shrink-0 overflow-hidden bg-black"
+            style={{ width: 'min(100%, 56.25cqh)', aspectRatio: '9 / 16', colorScheme: 'dark' }}
           >
             <FeedPlayer
               item={item}
@@ -303,135 +313,65 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
               isPaused={isPaused || forcePaused}
               isMuted={isMuted}
             />
-          </div>
-          {(isPaused || forcePaused) && (
-            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 z-30">
-              <div className="h-16 w-16 flex items-center justify-center rounded-full bg-black/40 text-white text-3xl">
-                <Play/>
+            {(isPaused || forcePaused) && (
+              <div className="pointer-events-none absolute inset-0 z-30 grid place-items-center bg-black/20">
+                <div className="grid h-14 w-14 place-items-center rounded-full bg-black/60 text-white">
+                  <Play size={26}/>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
-        <div className="blink-player-tools">
-          <button type="button" onClick={() => setIsPaused(value => !value)} aria-label={isPaused ? "Play Blink" : "Pause Blink"}>{isPaused ? <Play size={18}/> : <Pause size={18}/>}</button>
-          <button type="button" onClick={() => setIsMuted(value => !value)} aria-label={isMuted ? "Unmute Blink" : "Mute Blink"}>{isMuted ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
-        </div>
-        {/* Bottom gradient */}
-        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
-
-        {/* Bottom-left: creator info + caption */}
-        <div className="pointer-events-none absolute bottom-0 left-0 right-20 z-30 p-5 text-white pb-8">
-          <div className="pointer-events-auto">
+        <div className="shrink-0 border-t border-white/10 bg-[#0c0c10] px-3 py-2">
+          <div className="flex min-w-0 items-center gap-2">
             {item?.username && (
-              <Link
-                to={`/u/${item.username}`}
-                className="mb-1 inline-flex max-w-full items-center gap-2 text-xl font-black hover:underline lg:text-base"
-              >
+              <Link to={`/u/${item.username}`} aria-label={`Visit @${item.username}`} className="shrink-0">
                 {item?.avatar_url ? (
-                  <img
-                    src={item.avatar_url}
-                    alt={`${item.username} avatar`}
-                    className="h-7 w-7 shrink-0 rounded-full border border-white/30 object-cover lg:h-8 lg:w-8"
-                  />
+                  <img src={item.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover"/>
                 ) : (
-                  <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-white/30 bg-gradient-to-br from-[var(--brand-olive)] to-[var(--brand-sage)] text-xs font-bold lg:h-8 lg:w-8">
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-[var(--brand-olive)] text-sm font-bold text-white">
                     {item.username[0].toUpperCase()}
                   </span>
                 )}
-                @{item.username}
               </Link>
             )}
-            <p className="line-clamp-2 text-base font-semibold leading-snug drop-shadow-md lg:text-base">
-              {item?.title}
-            </p>
-            {item?.description && (
-              <p className="mt-1 line-clamp-2 text-sm leading-snug text-white/80 simple-mode-hidden lg:text-sm lg:text-white/70">
-                {item.description}
-              </p>
-            )}
-            <div className="mt-2 hidden flex-wrap items-center gap-2 lg:flex">
-              <span className="inline-block rounded-full bg-white/15 backdrop-blur px-2.5 py-0.5 text-xs capitalize">
-                {item?.type}
-              </span>
-              <Link
-                to={`/video/${item.id}`}
-                className="inline-block rounded-full bg-black/70 backdrop-blur px-2.5 py-0.5 text-xs font-semibold hover:bg-[var(--brand-leaf)]"
-              >
-                View page ↗
+            <div className="min-w-0 flex-1">
+              <Link to={`/video/${item.id}`} className="block line-clamp-2 text-sm font-semibold leading-tight hover:underline" title={item?.title}>
+                {item?.title}
               </Link>
+              {item?.username && (
+                <Link to={`/u/${item.username}`} className="block truncate text-xs text-white/70 hover:underline">
+                  @{item.username}
+                </Link>
+              )}
             </div>
           </div>
-        </div>
-
-        {/* Right action rail */}
-        <div className="blink-actions absolute right-3 z-30 flex flex-col items-center gap-5 bottom-8">
-          {/* Creator avatar */}
-          <div className="relative">
-            <Link to={item?.username ? `/u/${item.username}` : '#'}>
-              {item?.avatar_url ? (
-                <img
-                  src={item.avatar_url}
-                  alt={`${item?.username || 'creator'} avatar`}
-                  className="h-14 w-14 rounded-full border-2 border-white object-cover shadow-lg lg:h-12 lg:w-12"
-                />
-              ) : (
-                <div className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[var(--brand-olive)] to-[var(--brand-sage)] text-base font-bold text-white shadow-lg">
-                  {(item?.username || '?')[0].toUpperCase()}
-                </div>
-              )}
-            </Link>
-          </div>
-
-
-          {likeError && <p role="alert" className="max-w-40 rounded-lg bg-black/80 p-2 text-xs text-white">{likeError}</p>}
-          {/* Like */}
-          <button
-            onClick={toggleLike}
-            disabled={likeDisabled}
-            aria-pressed={liked}
-            className="flex flex-col items-center gap-1 group"
-            aria-label={liked ? 'Unlike' : 'Like'}
-          >
-            <span
-              className={`text-4xl leading-none transition-transform duration-150 lg:text-3xl ${liked ? 'scale-125' : 'group-active:scale-125'}`}
-            >
-              <Heart size={28} fill={liked?"#ff6657":"none"}/>
-            </span>
-            <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">{likeCount}</span>
-          </button>
-
-
-
-          <DownloadButton item={item} compact/>
-
-          {/* Share */}
-          <button
-            onClick={handleShare}
-            className="flex flex-col items-center gap-1"
-            aria-label="Share"
-          >
-            <span className="text-4xl leading-none lg:text-3xl"><Share2 size={25}/></span>
-            <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">Share</span>
-          </button>
-
-          {/* Delete (owner only) */}
-          {isOwner && (
-            <button
-              onClick={() => setShowDeleteModal(true)}
-              className="flex flex-col items-center gap-1"
-              aria-label="Delete"
-            >
-              <span className="text-3xl leading-none lg:text-2xl"><Trash2/></span>
-              <span className="text-sm font-semibold text-white drop-shadow simple-mode-hidden lg:text-xs">Delete</span>
+          <div className="mt-1 flex items-center justify-between gap-1 text-white">
+            <button type="button" disabled={forcePaused} onClick={() => setIsPaused(value => !value)} aria-label={isPaused || forcePaused ? 'Play Blink' : 'Pause Blink'} className="grid h-11 min-w-[36px] place-items-center rounded-lg hover:bg-white/10">
+              {isPaused || forcePaused ? <Play size={21}/> : <Pause size={21}/>}
             </button>
-          )}
+            <button type="button" onClick={() => setIsMuted(value => !value)} aria-label={isMuted ? 'Unmute Blink' : 'Mute Blink'} className="grid h-11 min-w-[36px] place-items-center rounded-lg hover:bg-white/10">
+              {isMuted ? <VolumeX size={21}/> : <Volume2 size={21}/>}
+            </button>
+            <button type="button" onClick={toggleLike} disabled={likeDisabled} aria-pressed={liked} aria-label={liked ? 'Unlike' : 'Like'} className="flex h-11 min-w-[36px] items-center justify-center gap-1 rounded-lg hover:bg-white/10">
+              <Heart size={22} fill={liked ? '#ff6657' : 'none'}/>
+              <span className="text-xs tabular-nums">{likeCount}</span>
+            </button>
+            <DownloadButton item={item} compact/>
+            <button type="button" onClick={handleShare} aria-label="Share" className="grid h-11 min-w-[36px] place-items-center rounded-lg hover:bg-white/10">
+              <Share2 size={21}/>
+            </button>
+            {isOwner && (
+              <button type="button" onClick={() => setShowDeleteModal(true)} aria-label="Delete" className="grid h-11 min-w-[36px] place-items-center rounded-lg hover:bg-white/10">
+                <Trash2 size={21}/>
+              </button>
+            )}
+          </div>
+          {likeError && <p role="alert" className="text-xs text-white/80">{likeError}</p>}
         </div>
       </div>
 
-
-
-      {/* Delete modal */}
       {showDeleteModal && (
         <DeleteModal
           onConfirm={handleDelete}
