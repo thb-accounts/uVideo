@@ -50,7 +50,7 @@ function getMediaUrl(item = {}) {
   return item.media_url || item.mediaUrl || item.video_url || item.videoUrl || item.url || ''
 }
 
-function FeedPlayer({ item, isActive, isPaused, isMuted, onToggleMuted }) {
+function FeedPlayer({ item, isActive, isPaused, isMuted }) {
   const videoRef = useRef(null)
   const [cues, setCues] = useState([])
   const [currentCaption, setCurrentCaption] = useState('')
@@ -174,7 +174,6 @@ function FeedPlayer({ item, isActive, isPaused, isMuted, onToggleMuted }) {
           onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}
           controlsList="nodownload"
-          onClick={(event) => { event.stopPropagation(); videoRef.current?.paused ? videoRef.current?.play().catch(() => {}) : videoRef.current?.pause() }}
           disablePictureInPicture
           onContextMenu={(event) => event.preventDefault()}
         />
@@ -302,7 +301,6 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
               isActive={isActive}
               isPaused={isPaused || forcePaused}
               isMuted={isMuted}
-              onToggleMuted={() => setIsMuted(v => !v)}
             />
           </div>
           {(isPaused || forcePaused) && (
