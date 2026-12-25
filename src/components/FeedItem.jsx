@@ -304,7 +304,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
             />
           </div>
           {(isPaused || forcePaused) && (
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 z-30">
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center bg-black/20 z-30">
               <div className="h-16 w-16 flex items-center justify-center rounded-full bg-black/40 text-white text-3xl">
                 <Play/>
               </div>
