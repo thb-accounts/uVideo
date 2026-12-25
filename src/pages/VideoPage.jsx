@@ -1,5 +1,5 @@
 import Poster from '../components/Poster'
-import {Heart,Share2,VideoOff} from 'lucide-react'
+import {Heart,Share2,VideoOff,ArrowLeft,PlayCircle,Zap,Film} from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -54,7 +54,8 @@ export default function VideoPage() {
   const [deleting, setDeleting] = useState(false)
 
   const isOwner = Boolean(user?.id && item?.user_id === user.id)
-  const recommendations = useMemo(() => catalog.filter((video) => video.id !== id).slice(0, 10), [catalog, id])
+  const isBlink = item?.type === 'short' || item?.type === 'slim' || ['shorts', 'slims'].includes(String(item?.category || '').toLowerCase())
+  const recommendations = useMemo(() => catalog.filter((video) => video.id !== id && !['short', 'slim'].includes(String(video.type || '').toLowerCase()) && !['shorts', 'slims'].includes(String(video.category || '').toLowerCase())).slice(0, 10), [catalog, id])
 
   useEffect(() => {
     let cancelled = false
@@ -98,11 +99,13 @@ export default function VideoPage() {
   if (!item) return <div className="grid min-h-[70vh] place-items-center text-center"><div><p className="text-xl font-bold">Video not found.</p><Link to="/" className="mt-3 inline-block text-[var(--brand-primary)]">Return home</Link></div></div>
 
   return (
-    <div className="mx-auto grid watch-layout max-w-[1600px] gap-8 px-4 py-6 sm:px-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+    <div className="mx-auto watch-layout new-watch-layout max-w-[1600px] px-4 py-6 sm:px-6">
+      <div className="watch-topline"><Link to={isBlink ? '/blinks' : '/'}><ArrowLeft size={17}/> {isBlink ? 'Back to Blinks' : 'All videos'}</Link><span>{isBlink ? <Zap size={15}/> : <Film size={15}/>} {isBlink ? 'BLINK' : 'MPLACE VIDEO'}</span></div>
+      <div className="grid gap-7 xl:grid-cols-[minmax(0,1fr)_340px]">
       <section className="min-w-0">
         {useSaved && <p className="mb-4 text-sm text-[var(--app-muted)]">MPlace Offline · <Link to={item.type === 'short' || item.type === 'slim' ? '/blinks' : '/'} className="font-semibold text-[var(--brand-primary)]">Back to saved videos</Link></p>}
-        <div className="aspect-video overflow-hidden rounded-xl bg-black shadow-sm">{item.offline_media ? <OfflineVideo src={item.media_url} controls className="h-full w-full object-contain" /> : <PrerollPlayer key={id}><Player item={item} /></PrerollPlayer>}</div>
-        <h1 className="mt-4 text-xl font-extrabold leading-tight tracking-[-0.02em] sm:text-2xl">{item.title}</h1>
+        <div className={`new-watch-player overflow-hidden bg-black shadow-sm ${isBlink ? 'new-watch-portrait' : 'aspect-video'}`}>{item.offline_media ? <OfflineVideo src={item.media_url} controls className="h-full w-full object-contain" /> : <PrerollPlayer key={id}><Player item={item} /></PrerollPlayer>}</div>
+        <h1 className="mt-5 text-2xl font-extrabold leading-tight tracking-[-0.03em] sm:text-3xl">{item.title}</h1>
         <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-b border-[var(--app-border)] pb-5">
           <Link to={item.user_id ? `/channel/${item.user_id}` : item.username ? `/u/${encodeURIComponent(item.username)}` : '#'} className="flex min-w-0 items-center gap-3">
             {avatarUrl ? <img src={avatarUrl} alt="" className="h-11 w-11 rounded-full object-cover" /> : <span className="grid h-11 w-11 place-items-center rounded-full bg-[#b9382e] font-black text-white">{(item.username || 'M')[0].toUpperCase()}</span>}
@@ -118,7 +121,8 @@ export default function VideoPage() {
         {likeError && <p role="alert" className="mt-3 text-sm text-red-300">{likeError}</p>}
         <div className="theme-card mt-5 rounded-xl p-5 leading-7"><p className="text-sm font-bold">{[item.category || 'Video', relativeDate(item.created_at)].filter(Boolean).join(' · ')}</p><p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[var(--app-muted)]">{item.description || 'A video shared on MPlace Videos.'}</p></div>
       </section>
-      <aside className="space-y-4"><h2 className="text-lg font-extrabold tracking-[-0.02em]">{useSaved ? 'Also on this device' : 'Up next'}</h2>{recommendations.map((video) => <Recommendation key={video.id} item={video} avatarUrl={catalogAvatars[video.user_id] || video.avatar_url || ''} />)}{recommendations.length === 0 && <p className="text-sm text-[var(--app-muted)]">More videos are on the way.</p>}</aside>
+      <aside className="new-watch-sidebar space-y-4"><div className="watch-up-next-heading"><span><PlayCircle size={20}/></span><div><h2 className="text-lg font-extrabold tracking-[-0.02em]">{useSaved ? 'Also on this device' : 'Watch next'}</h2><p>More full-length videos to discover</p></div></div>{recommendations.map((video) => <Recommendation key={video.id} item={video} avatarUrl={catalogAvatars[video.user_id] || video.avatar_url || ''} />)}{recommendations.length === 0 && <p className="text-sm text-[var(--app-muted)]">More videos are on the way.</p>}</aside>
+      </div>
       {showDeleteModal && <div className="fixed inset-0 z-[70] grid place-items-center bg-black/70 p-4" onClick={() => setShowDeleteModal(false)}><div className="w-full max-w-sm rounded-xl bg-[var(--app-panel)] p-6 shadow-2xl" onClick={(event) => event.stopPropagation()}><h2 className="text-lg font-extrabold">Delete this video?</h2><p className="mt-2 text-sm text-[var(--app-muted)]">This action cannot be undone.</p><div className="mt-6 flex justify-end gap-3"><button onClick={() => setShowDeleteModal(false)} className="rounded-xl px-4 py-2 text-sm font-bold">Cancel</button><button onClick={handleDelete} disabled={deleting} className="rounded-xl bg-red-600 px-4 py-2 text-sm font-bold text-white">{deleting ? 'Deleting…' : 'Delete'}</button></div></div></div>}
     </div>
   )
