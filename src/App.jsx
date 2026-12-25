@@ -12,6 +12,7 @@ import ProfilePage from './pages/ProfilePage'
 import PublicProfilePage from './pages/PublicProfilePage'
 import SettingsPage from './pages/SettingsPage'
 import UploadPage from './pages/UploadPage'
+import BulkUploadPage from './pages/BulkUploadPage'
 import VideoPage from './pages/VideoPage'
 import ModeratorDashboardPage from './pages/ModeratorDashboardPage'
 import EditorPage from './pages/EditorPage'
@@ -76,6 +77,10 @@ export default function App() {
               <VerificationPage />
             </RequireAuth>
           )}
+        />
+        <Route
+          path="bulk-upload"
+          element={<RequireAuth><BulkUploadPage /></RequireAuth>}
         />
         <Route
           path="upload"
