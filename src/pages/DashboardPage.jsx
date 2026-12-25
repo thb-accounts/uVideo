@@ -1,5 +1,5 @@
-import { Link, useLocation, useNavigate } from 'react-router-dom'
-import {Zap, ChevronUp, ChevronDown, Compass, Sparkles, ArrowLeft} from 'lucide-react'
+import { Link } from 'react-router-dom'
+import {Zap, ChevronUp, ChevronDown} from 'lucide-react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchContent, fetchProfileAvatarsByUserIds } from '../lib/contentApi'
 import FeedItem from '../components/FeedItem'
@@ -9,13 +9,9 @@ import { useOnline } from '../lib/useOnline'
 import { useOfflineLibrary } from '../hooks/useOfflineLibrary'
 import OfflineCollection from '../components/OfflineCollection'
 
-const feedModes = ['for-you', 'explore']
-
 export default function DashboardPage({ mobileOnly = false }) {
   const online = useOnline()
   const { items: offlineItems } = useOfflineLibrary()
-  const location = useLocation()
-  const navigate = useNavigate()
   const [feed, setFeed] = useState([])
   const [loading, setLoading] = useState(true)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -24,19 +20,12 @@ export default function DashboardPage({ mobileOnly = false }) {
   const itemRefs = useRef([])
   const scrollRef = useRef(null)
   const containerRef = useRef(null)
-  const tab = mobileOnly ? 'for-you' : new URLSearchParams(location.search).get('tab') || 'for-you'
   useEffect(() => {
     let cancelled = false
 
     async function hydrateFeed() {
       const browseData = await fetchContent({ category: 'all', feed: 'shorts' })
 
-      if (tab === 'explore') {
-        const exploreOnly = [...browseData].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')))
-        const avatarMap = await fetchProfileAvatarsByUserIds(exploreOnly.map((item) => item.user_id))
-        if (!cancelled) setFeed(exploreOnly.map((item) => ({ ...item, avatar_url: avatarMap[item.user_id] || '' })))
-        return
-      }
 
       const avatarMap = await fetchProfileAvatarsByUserIds(browseData.map((item) => item.user_id))
       if (!cancelled) setFeed(browseData.map((item) => ({ ...item, avatar_url: avatarMap[item.user_id] || '' })))
@@ -70,7 +59,7 @@ export default function DashboardPage({ mobileOnly = false }) {
     return () => {
       cancelled = true
     }
-  }, [tab, online])
+  }, [online])
 
   useEffect(() => {
     if (!online || feed.length === 0) return
@@ -121,38 +110,6 @@ export default function DashboardPage({ mobileOnly = false }) {
     setActiveIndex((prev) => Math.max(0, Math.min(prev, feed.length - 2)))
   }
 
-  function updateMode(nextTab) {
-    const params = new URLSearchParams(location.search)
-    if (nextTab === 'for-you') params.delete('tab')
-    else params.set('tab', nextTab)
-    const query = params.toString()
-    if (!mobileOnly) navigate(`/blinks${query ? `?${query}` : ''}`)
-  }
-
-  function cycleMode(direction) {
-    const currentIndex = feedModes.indexOf(tab)
-    if (currentIndex === -1) return
-    const nextIndex = currentIndex + direction
-    if (nextIndex < 0 || nextIndex >= feedModes.length) return
-    updateMode(feedModes[nextIndex])
-  }
-
-  function handleTouchStart(event) {
-    const touch = event.changedTouches[0]
-    setTouchStart({ x: touch.clientX, y: touch.clientY })
-  }
-
-  function handleTouchEnd(event) {
-    if (!touchStart) return
-    const touch = event.changedTouches[0]
-    const dx = touch.clientX - touchStart.x
-    const dy = Math.abs(touch.clientY - touchStart.y)
-    if (Math.abs(dx) < 60 || dy > 80) return
-    if (mobileOnly) return
-    if (dx < 0) cycleMode(1)
-    else cycleMode(-1)
-  }
-
   if (!online) return <OfflineCollection blinks items={offlineItems.filter(isShortContent)}/>
 
   if (loading) {
@@ -172,35 +129,15 @@ export default function DashboardPage({ mobileOnly = false }) {
         <div className="text-4xl"><Zap size={32}/></div>
         {loadError && <p className="max-w-xs rounded-xl brand-error p-3 text-center text-sm">{loadError}</p>}
         <p className="max-w-xs text-center text-xl font-semibold">
-          {!online ? 'No Blinks saved yet. Browse Blinks while online first.' : tab === 'explore' ? 'No Explore posts yet' : 'No content yet'}
+          {!online ? 'No Blinks saved yet. Browse Blinks while online first.' : 'No Blinks yet'}
         </p>
-        {tab === 'explore' ? (
-          <Link to="/blinks" className="rounded-full brand-button px-6 py-2 font-semibold">
-            Browse For You feed
-          </Link>
-        ) : (
-          <Link to="/upload" className="rounded-full brand-button px-6 py-2 font-semibold">
-            Upload the first video
-          </Link>
-        )}
+        <Link to="/upload" className="rounded-full brand-button px-6 py-2 font-semibold">Upload the first video</Link>
       </div>
     )
   }
 
   return (
-    <div className="blink-stage">
-      <div className="blink-header">
-        <div className="blink-header-heading">
-          <Link to="/" aria-label="Back to videos" className="blink-return"><ArrowLeft size={19}/></Link>
-          <span className="blink-mark"><Zap size={18} fill="currentColor"/></span>
-          <div><strong>Blinks</strong><small>Short videos, big ideas</small></div>
-        </div>
-        {!mobileOnly && <nav className="blink-tabs" aria-label="Blink feeds">
-          <button aria-pressed={tab === 'for-you'} onClick={() => updateMode('for-you')}><Sparkles size={15}/> For You</button>
-          <button aria-pressed={tab === 'explore'} onClick={() => updateMode('explore')}><Compass size={15}/> Explore</button>
-        </nav>}
-        <span className="blink-count">{activeIndex + 1} <span>/ {feed.length}</span></span>
-      </div>
+    <div className="blink-stage blink-stage-minimal">
       <div className="blink-viewer">
         <div className="blink-ambient" aria-hidden="true"/>
         <div ref={(node) => { containerRef.current = node; scrollRef.current = node }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
