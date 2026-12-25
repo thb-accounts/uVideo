@@ -34,6 +34,7 @@ const browse = [
 ]
 const studio = [
   ['/upload', Upload, 'Upload'],
+  ['/bulk-upload', Upload, 'Bulk upload'],
   ['/editor', Clapperboard, 'Editor'],
   ['/soundboard', AudioLines, 'Soundboard'],
 ]
