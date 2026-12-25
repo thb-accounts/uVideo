@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import {Zap} from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import {Zap, ChevronUp, ChevronDown, Compass, Sparkles, ArrowLeft} from 'lucide-react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchContent, fetchProfileAvatarsByUserIds } from '../lib/contentApi'
 import FeedItem from '../components/FeedItem'
 import { getOfflineItems, prefetchBlinks } from '../lib/offlineStore'
@@ -21,6 +21,8 @@ export default function DashboardPage({ mobileOnly = false }) {
   const [activeIndex, setActiveIndex] = useState(0)
   const [loadError, setLoadError] = useState('')
   const [touchStart, setTouchStart] = useState(null)
+  const itemRefs = useRef([])
+  const scrollRef = useRef(null)
   const containerRef = useRef(null)
   const tab = mobileOnly ? 'for-you' : new URLSearchParams(location.search).get('tab') || 'for-you'
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function DashboardPage({ mobileOnly = false }) {
       const browseData = await fetchContent({ category: 'all', feed: 'shorts' })
 
       if (tab === 'explore') {
-        const exploreOnly = browseData.filter((item) => item.username === 'MVideoexplore')
+        const exploreOnly = [...browseData].sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')))
         const avatarMap = await fetchProfileAvatarsByUserIds(exploreOnly.map((item) => item.user_id))
         if (!cancelled) setFeed(exploreOnly.map((item) => ({ ...item, avatar_url: avatarMap[item.user_id] || '' })))
         return
@@ -90,14 +92,33 @@ export default function DashboardPage({ mobileOnly = false }) {
     return () => observer.disconnect()
   }, [feed])
 
+  const goTo = useCallback((index) => {
+    if (!feed.length) return
+    const next = Math.min(feed.length - 1, Math.max(0, index))
+    const target = itemRefs.current[next]
+    if (target && scrollRef.current) scrollRef.current.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
+    setActiveIndex(next)
+  }, [feed.length])
+
   useEffect(() => {
-    const activeItem = feed[activeIndex]
-    if (!activeItem) return
-    // Keep /blinks in the address bar so reconnecting and refreshing restore the right feed.
-  }, [activeIndex, feed, mobileOnly, online])
+    const onKeyDown = (event) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return
+      if (event.key === 'ArrowDown' || event.key === 'PageDown') {
+        event.preventDefault()
+        goTo(activeIndex + 1)
+      }
+      if (event.key === 'ArrowUp' || event.key === 'PageUp') {
+        event.preventDefault()
+        goTo(activeIndex - 1)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [activeIndex, goTo])
 
   function handleDeleted(id) {
     setFeed((prev) => prev.filter((item) => item.id !== id))
+    setActiveIndex((prev) => Math.max(0, Math.min(prev, feed.length - 2)))
   }
 
   function updateMode(nextTab) {
@@ -167,40 +188,39 @@ export default function DashboardPage({ mobileOnly = false }) {
   }
 
   return (
-    <div className="relative blink-stage">
-      {!online && <div className="fixed right-4 top-20 z-40 rounded-full bg-black/80 px-3 py-1 text-xs text-white">Offline · saved Blinks</div>}
-      {!mobileOnly && <nav className="modes" aria-label="Blink feeds">{feedModes.map(mode=><button key={mode} aria-pressed={tab===mode} onClick={()=>updateMode(mode)}>{mode==='for-you'?'For You':'Explore'}</button>)}</nav>}
-      <div
-        ref={containerRef}
-        onTouchStart={handleTouchStart}
-        onTouchEnd={handleTouchEnd}
-        className={`${mobileOnly ? 'h-dvh lg:hidden' : 'blinks-height'} overflow-y-scroll snap-y snap-mandatory bg-[#101012]`}
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-
-        {feed.map((item, index) => (
-          <div
-            key={item.id}
-            data-feed-index={index}
-            className={`${mobileOnly ? 'h-dvh' : 'blinks-height'} w-full snap-start snap-always`}
-          >
-            <FeedItem
-              item={item}
-              isActive={index === activeIndex}
-              onDeleted={handleDeleted}
-              immersive={mobileOnly}
-            />
-          </div>
-        ))}
-      </div>
-      {mobileOnly && (
-        <div className="hidden h-dvh items-center justify-center bg-black px-6 text-center text-white lg:flex">
-          <div>
-            <p className="text-2xl font-bold">Blinks is mobile-only</p>
-            <p className="mt-2 text-sm text-white/60">Open this page on a phone-sized screen to scroll through videos.</p>
-          </div>
+    <div className="blink-stage">
+      <div className="blink-header">
+        <div className="blink-header-heading">
+          <Link to="/" aria-label="Back to videos" className="blink-return"><ArrowLeft size={19}/></Link>
+          <span className="blink-mark"><Zap size={18} fill="currentColor"/></span>
+          <div><strong>Blinks</strong><small>Short videos, big ideas</small></div>
         </div>
-      )}
+        {!mobileOnly && <nav className="blink-tabs" aria-label="Blink feeds">
+          <button aria-pressed={tab === 'for-you'} onClick={() => updateMode('for-you')}><Sparkles size={15}/> For You</button>
+          <button aria-pressed={tab === 'explore'} onClick={() => updateMode('explore')}><Compass size={15}/> Explore</button>
+        </nav>}
+        <span className="blink-count">{activeIndex + 1} <span>/ {feed.length}</span></span>
+      </div>
+      <div className="blink-viewer">
+        <div className="blink-ambient" aria-hidden="true"/>
+        <div ref={(node) => { containerRef.current = node; scrollRef.current = node }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+          className="blink-scroll" aria-label="Blinks video feed">
+          {feed.map((item, index) => (
+            <div key={item.id} ref={(node) => { itemRefs.current[index] = node }}
+              data-feed-index={index} className="blink-slide">
+              <div className="blink-phone">
+                <FeedItem item={item} isActive={index === activeIndex}
+                  onDeleted={handleDeleted} immersive={mobileOnly}/>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div className="blink-stepper" aria-label="Navigate videos">
+          <button onClick={() => goTo(activeIndex - 1)} disabled={activeIndex === 0} aria-label="Previous Blink"><ChevronUp size={22}/></button>
+          <button onClick={() => goTo(activeIndex + 1)} disabled={activeIndex === feed.length - 1} aria-label="Next Blink"><ChevronDown size={22}/></button>
+          <span>Scroll or use arrow keys</span>
+        </div>
+      </div>
     </div>
   )
 }
