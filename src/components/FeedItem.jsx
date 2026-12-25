@@ -290,7 +290,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
           tabIndex={isActive?0:-1}
           aria-label="Toggle playback"
           onKeyDown={event=>{if(event.target===event.currentTarget && !forcePaused && [' ','Enter'].includes(event.key)){event.preventDefault();setIsPaused(v=>!v)}}}
-          onClick={() => { if (!forcePaused) setIsPaused(!isPaused) }}
+          onClick={(event) => { if (!forcePaused && event.target === event.currentTarget) setIsPaused(!isPaused) }}
         >
           <div
             className="relative h-full w-full max-w-[56.25vh] overflow-hidden bg-black"
