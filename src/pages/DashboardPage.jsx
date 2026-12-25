@@ -16,7 +16,6 @@ export default function DashboardPage({ mobileOnly = false }) {
   const [loading, setLoading] = useState(true)
   const [activeIndex, setActiveIndex] = useState(0)
   const [loadError, setLoadError] = useState('')
-  const [touchStart, setTouchStart] = useState(null)
   const itemRefs = useRef([])
   const scrollRef = useRef(null)
   const containerRef = useRef(null)
@@ -140,7 +139,7 @@ export default function DashboardPage({ mobileOnly = false }) {
     <div className="blink-stage blink-stage-minimal">
       <div className="blink-viewer">
         <div className="blink-ambient" aria-hidden="true"/>
-        <div ref={(node) => { containerRef.current = node; scrollRef.current = node }} onTouchStart={handleTouchStart} onTouchEnd={handleTouchEnd}
+        <div ref={(node) => { containerRef.current = node; scrollRef.current = node }}
           className="blink-scroll" aria-label="Blinks video feed">
           {feed.map((item, index) => (
             <div key={item.id} ref={(node) => { itemRefs.current[index] = node }}
