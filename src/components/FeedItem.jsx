@@ -184,8 +184,9 @@ function FeedPlayer({ item, isActive, isPaused, isMuted }) {
             <div className="mx-auto max-w-xs text-center">
               <span
                 className="inline-block bg-black/60 px-3 py-1.5 rounded-lg text-white text-base leading-snug shadow-xl backdrop-blur-sm border border-white/10"
+              >
                 {currentCaption.replace(/<[^>]*>/g, '')}
-              />
+              </span>
             </div>
           </div>
         )}
