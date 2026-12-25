@@ -9,7 +9,7 @@ import { useOfflineLibrary } from '../hooks/useOfflineLibrary'
 import OfflineCollection from '../components/OfflineCollection'
 
 const baseCategories = ['All', 'Tutorials', 'Coding', 'General']
-import { Zap, ArrowRight, LayoutGrid, List, SlidersHorizontal, SearchX } from 'lucide-react'
+import { Zap, ArrowRight, LayoutGrid, List, SlidersHorizontal, SearchX, PlayCircle, Clapperboard, Sparkles } from 'lucide-react'
 import Poster from '../components/Poster'
 
 function VideoCard({ item, avatarUrl }) {
@@ -19,9 +19,10 @@ function VideoCard({ item, avatarUrl }) {
       ? '/u/' + encodeURIComponent(item.username)
       : null
   return (
-    <article className="video-card">
-      <Link to={'/video/' + item.id} aria-label={item.title}>
+    <article className="video-card group">
+      <Link to={'/video/' + item.id} aria-label={item.title} className="video-card-media">
         <Poster item={item} />
+        <span className="video-card-play" aria-hidden="true"><PlayCircle size={34}/></span>
       </Link>
       <div className="details">
         <div
@@ -65,7 +66,7 @@ function BlinkShelf() {
   }, [])
   if (!items.length) return null
   return (
-    <section className="shelf">
+    <section className="shelf new-blink-shelf">
       <div className="flex items-center justify-between">
         <h2>
           <Zap fill="currentColor" />
@@ -77,7 +78,7 @@ function BlinkShelf() {
       </div>
       <div className="strip">
         {items.map((item) => (
-          <Link key={item.id} to={'/video/' + item.id}>
+          <Link key={item.id} to="/blinks">
             <Poster item={item} />
             <strong>{item.title}</strong>
           </Link>
@@ -197,9 +198,18 @@ export default function HomePage() {
   ))
   const showShelf = !requestedSearch && requestedCategory === 'All' && !list
   return (
-    <div className="discovery">
-      <div className={requestedSearch ? 'tools search-results' : 'tools'}>
-        <h1>{requestedSearch ? 'Results for “' + requestedSearch + '”' : 'Fresh finds'}</h1>
+    <div className="discovery video-discovery">
+      {!requestedSearch && <section className="video-hero" aria-label="MPlace video discovery">
+        <div className="video-hero-copy">
+          <span className="video-eyebrow"><Sparkles size={15}/> Made for curiosity</span>
+          <h1>Find something <em>worth watching.</em></h1>
+          <p>Fresh ideas, discoveries and stories from MPlace creators. Watch a full video or catch something quick.</p>
+          <div className="video-hero-links"><a href="#video-catalog" className="video-primary-link"><PlayCircle size={19}/> Browse videos</a><Link to="/blinks" className="video-secondary-link"><Zap size={18}/> Watch Blinks</Link></div>
+        </div>
+        <div className="video-hero-visual" aria-hidden="true"><div className="hero-play"><PlayCircle size={58}/></div><span>WATCH. DISCOVER. REPEAT.</span></div>
+      </section>}
+      <div id="video-catalog" className={requestedSearch ? 'tools search-results' : 'tools'}>
+        <div className="video-section-title"><span className="video-eyebrow"><Clapperboard size={15}/> THE VIDEO LIBRARY</span><h2>{requestedSearch ? 'Results for “' + requestedSearch + '”' : 'Explore videos'}</h2><p>{requestedSearch ? 'Videos matching your search' : 'Pick something interesting and settle in.'}</p></div>
         <label>
           <SlidersHorizontal size={16} />
           <select aria-label="Sort videos" value={sort} onChange={(e) => setSort(e.target.value)}>
