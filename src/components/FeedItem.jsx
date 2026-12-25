@@ -1,4 +1,4 @@
-import {Volume2,Gamepad2,Play,Heart,Share2,Trash2} from 'lucide-react'
+import {Volume2,VolumeX,Gamepad2,Play,Pause,Heart,Share2,Trash2} from 'lucide-react'
 import {Artwork} from './Poster'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -50,11 +50,10 @@ function getMediaUrl(item = {}) {
   return item.media_url || item.mediaUrl || item.video_url || item.videoUrl || item.url || ''
 }
 
-function FeedPlayer({ item, isActive, isPaused }) {
+function FeedPlayer({ item, isActive, isPaused, isMuted, onToggleMuted }) {
   const videoRef = useRef(null)
   const [cues, setCues] = useState([])
   const [currentCaption, setCurrentCaption] = useState('')
-  const [isMuted, setIsMuted] = useState(false)
   const mediaUrl = getMediaUrl(item)
   const captionUrl = item?.captionUrl || item?.caption_url
 
@@ -122,14 +121,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture"
           allowFullScreen
         />
-        {isMuted && (
-          <button
-            onClick={(event) => { event.stopPropagation(); setIsMuted(false) }}
-            className="absolute inset-x-0 bottom-20 z-10 mx-auto w-fit rounded-full bg-black/70 px-4 py-2 text-sm font-bold text-white"
-          >
-            <Volume2 className="inline" size={18}/> Enable Sound
-          </button>
-        )}
+
       </div>
     )
   }
@@ -161,14 +153,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
         />
-        {isMuted && (
-          <button
-            onClick={(e) => { e.stopPropagation(); setIsMuted(false); }}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 px-6 text-center text-base font-bold text-white"
-          >
-            <Volume2 className="inline" size={18}/> Enable Sound
-          </button>
-        )}
+
       </div>
     )
   }
@@ -189,6 +174,7 @@ function FeedPlayer({ item, isActive, isPaused }) {
           onLoadedMetadata={handleLoadedMetadata}
           onTimeUpdate={handleTimeUpdate}
           controlsList="nodownload"
+          onClick={(event) => { event.stopPropagation(); videoRef.current?.paused ? videoRef.current?.play().catch(() => {}) : videoRef.current?.pause() }}
           disablePictureInPicture
           onContextMenu={(event) => event.preventDefault()}
         />
@@ -199,20 +185,13 @@ function FeedPlayer({ item, isActive, isPaused }) {
             <div className="mx-auto max-w-xs text-center">
               <span
                 className="inline-block bg-black/60 px-3 py-1.5 rounded-lg text-white text-base leading-snug shadow-xl backdrop-blur-sm border border-white/10"
-                dangerouslySetInnerHTML={{ __html: currentCaption }}
+                {currentCaption.replace(/<[^>]*>/g, '')}
               />
             </div>
           </div>
         )}
 
-        {isMuted && (
-          <button
-            onClick={(e) => { e.stopPropagation(); setIsMuted(false); }}
-            className="absolute inset-0 z-10 flex items-center justify-center bg-black/30 px-6 text-center text-base font-bold text-white"
-          >
-            <Volume2 className="inline" size={18}/> Enable Sound/Captions
-          </button>
-        )}
+
       </div>
     )
   }
@@ -269,6 +248,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
   const [showDeleteModal, setShowDeleteModal] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [isPaused, setIsPaused] = useState(false)
+  const [isMuted, setIsMuted] = useState(true)
 
   const isOwner = user && item?.user_id && user.id === item.user_id
 
@@ -321,6 +301,8 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
               item={item}
               isActive={isActive}
               isPaused={isPaused || forcePaused}
+              isMuted={isMuted}
+              onToggleMuted={() => setIsMuted(v => !v)}
             />
           </div>
           {(isPaused || forcePaused) && (
@@ -332,11 +314,15 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
           )}
         </div>
 
+        <div className="blink-player-tools">
+          <button type="button" onClick={() => setIsPaused(value => !value)} aria-label={isPaused ? "Play Blink" : "Pause Blink"}>{isPaused ? <Play size={18}/> : <Pause size={18}/>}</button>
+          <button type="button" onClick={() => setIsMuted(value => !value)} aria-label={isMuted ? "Unmute Blink" : "Mute Blink"}>{isMuted ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
+        </div>
         {/* Bottom gradient */}
         <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-black/85 via-black/30 to-transparent pointer-events-none" />
 
         {/* Bottom-left: creator info + caption */}
-        <div className={`pointer-events-none absolute bottom-0 left-0 right-24 z-30 p-4 text-white pb-8`}>
+        <div className="pointer-events-none absolute bottom-0 left-0 right-20 z-30 p-5 text-white pb-8">
           <div className="pointer-events-auto">
             {item?.username && (
               <Link
@@ -380,7 +366,7 @@ export default function FeedItem({ item, isActive, onDeleted, forcePaused = fals
         </div>
 
         {/* Right action rail */}
-        <div className={`absolute right-3 z-30 flex flex-col items-center gap-4 pb-2 lg:right-2 lg:gap-5 bottom-8`}>
+        <div className="blink-actions absolute right-3 z-30 flex flex-col items-center gap-5 bottom-8">
           {/* Creator avatar */}
           <div className="relative">
             <Link to={item?.username ? `/u/${item.username}` : '#'}>
