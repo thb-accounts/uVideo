@@ -827,3 +827,12 @@ label:has(input[type='file']:focus-visible) {
 @media(max-width:900px){.video-hero{grid-template-columns:1fr}.video-hero-visual{display:none}.blink-stepper{right:12px;left:auto;bottom:15px}.blink-stepper span{display:none}}
 @media(max-width:700px){.blink-header{height:51px;padding:0 10px}.blink-header-heading small,.blink-count,.blink-mark{display:none}.blink-header-heading strong{font-size:16px}.blink-return{width:30px;height:30px}.blink-tabs button{padding:7px 10px}.blink-stage{height:calc(100dvh - var(--bar) - var(--bottom,0px))}.blink-scroll{width:100%;max-width:none}.blink-stepper{display:none}.video-hero{border-radius:17px;min-height:0;margin-bottom:26px}.video-hero-copy{padding:25px}.video-hero h1{font-size:38px}.video-hero p{font-size:13px}.video-discovery .catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.video-card .details{gap:7px}.video-card .initial{width:27px;height:27px}.video-card .details h3{font-size:13px}.video-card .details p{font-size:11px}.new-watch-sidebar{padding:12px}}
 @media(max-width:420px){.video-discovery .catalog{grid-template-columns:1fr}.blink-header-heading{gap:5px}.blink-tabs button{font-size:11px;gap:3px}.blink-phone .blink-actions{right:8px}.blink-phone .blink-actions button{min-width:35px}}
+
+
+/* Keep the new viewing UI minimal: no introductory hero or Blinks top bar. */
+.video-discovery .tools{margin-bottom:8px}
+.video-library-title{font-size:clamp(24px,2.5vw,34px);font-weight:800;letter-spacing:-.04em;margin:0 auto 0 0;color:var(--app-text)}
+.blink-stage-minimal .blink-scroll{width:min(100%,calc((100dvh - var(--bar) - var(--bottom,0px))*9/16))}
+.blink-stage-minimal .blink-stepper{left:calc(50% + min(50vw, (100dvh - var(--bar) - var(--bottom,0px))*9/32) + 18px)}
+@media(max-width:900px){.blink-stage-minimal .blink-stepper{left:auto;right:12px}}
+@media(max-width:700px){.blink-stage-minimal .blink-scroll{width:100%}}
