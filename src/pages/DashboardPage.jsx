@@ -96,7 +96,7 @@ export default function DashboardPage({ mobileOnly = false }) {
     if (!feed.length) return
     const next = Math.min(feed.length - 1, Math.max(0, index))
     const target = itemRefs.current[next]
-    if (target && scrollRef.current) scrollRef.current.scrollTo({ top: target.offsetTop - scrollRef.current.offsetTop, behavior: 'smooth' })
+    if (target && scrollRef.current) scrollRef.current.scrollTo({ top: target.offsetTop, behavior: 'smooth' })
     setActiveIndex(next)
   }, [feed.length])
 
